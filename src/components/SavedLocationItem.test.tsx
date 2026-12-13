@@ -11,7 +11,7 @@ describe('SavedLocationItem', () => {
     longitude: 2.3,
     units: 'imperial',
     status: 'success',
-    weather: { temperature: 68, weatherCode: 0 },
+    weather: { tempC: 68, code: 0, fetchedAt: 123 },
   };
 
   it('should render location and handle remove/refetch', () => {
@@ -27,7 +27,6 @@ describe('SavedLocationItem', () => {
     );
 
     expect(screen.getByText('Paris')).toBeInTheDocument();
-
     expect(screen.getByText(/68 °F/u)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /remove/iu }));

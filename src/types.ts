@@ -2,8 +2,9 @@ export type Units = 'metric' | 'imperial';
 export type Status = 'idle' | 'loading' | 'success' | 'error';
 
 export interface WeatherData {
-  temperature: number;
-  weatherCode: number;
+  tempC: number;
+  code: number;
+  fetchedAt: number;
 }
 
 export interface SavedLocation {
@@ -20,4 +21,5 @@ export interface SavedLocation {
 export interface SearchParams {
   city: string;
   units: Units;
+  timestamp?: number;
 }

@@ -1,58 +1,59 @@
 import { useState, useEffect } from 'react';
-import type { Units } from '../types';
+import type { SearchParams } from '../types';
 
-export interface WeatherData {
-  temperature: number;
-  weatherCode: number;
+export interface WeatherResponse {
+  tempC: number;
+  code: number;
+  fetchedAt: number;
   cityName: string;
   latitude: number;
   longitude: number;
 }
 
-async function fetchWeatherData(city: string, units: Units, signal: AbortSignal) {
+async function fetchWeatherData(city: string, units: string, signal: AbortSignal) {
   const geoResponse = await fetch(
     `https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1&language=en&format=json`,
     { signal },
   );
+  if (!geoResponse.ok) throw new Error('Geocoding failed');
   const geoData = await geoResponse.json();
 
-  if (!geoData.results || geoData.results.length === 0) {
-    throw new Error('City not found');
-  }
+  if (!geoData.results || geoData.results.length === 0) throw new Error('City not found');
 
   const { latitude, longitude, name } = geoData.results[0];
   const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&temperature_unit=${units === 'metric' ? 'celsius' : 'fahrenheit'}`;
 
   const weatherResponse = await fetch(weatherUrl, { signal });
+  if (!weatherResponse.ok) throw new Error('Weather fetch failed');
   const weatherData = await weatherResponse.json();
 
   return {
-    temperature: weatherData.current.temperature_2m,
-    weatherCode: weatherData.current.weather_code,
+    tempC: weatherData.current.temperature_2m,
+    code: weatherData.current.weather_code,
+    fetchedAt: Date.now(),
     cityName: name,
     latitude,
     longitude,
   };
 }
 
-export const useWeather = (city: string, units: Units) => {
-  const [weather, setWeather] = useState<WeatherData | null>(null);
+export const useWeather = (searchParams: SearchParams | null) => {
+  const [weather, setWeather] = useState<WeatherResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [prevCity, setPrevCity] = useState(city);
+  const [prevSearch, setPrevSearch] = useState(searchParams);
 
-  if (city !== prevCity) {
-    setPrevCity(city);
+  if (searchParams !== prevSearch) {
+    setPrevSearch(searchParams);
     setIsLoading(true);
     setError(null);
   }
 
   useEffect(() => {
-    if (!city) return;
-
+    if (!searchParams || !searchParams.city) return;
     const controller = new AbortController();
 
-    fetchWeatherData(city, units, controller.signal)
+    fetchWeatherData(searchParams.city, searchParams.units, controller.signal)
       .then((data) => setWeather(data))
       .catch((err: unknown) => {
         if (err instanceof Error && err.name === 'AbortError') return;
@@ -63,7 +64,7 @@ export const useWeather = (city: string, units: Units) => {
       });
 
     return () => controller.abort();
-  }, [city, units]);
+  }, [searchParams]);
 
   return { weather, isLoading, error };
 };

@@ -167,3 +167,11 @@
 - **Decision & justification:** Displaying cached data. The weather data was already fetched and saved in the object. Forcing a refetch would waste API calls and confuse the user (they'd see "Updating..." immediately after saving).
 - **Concepts explained:** React conditional rendering, understanding how state updates propagate to child components.
 - **TODO:** Create Pull Request.
+
+## 2026-12-13 — Refactoring based on Code Review
+
+- **Did:** Fixed `WeatherData` structure to match the exact task requirements (`tempC`, `code`, `fetchedAt`). Fixed the same-city search issue by adding a `timestamp` to `searchParams`. Rewrote `refetchLocation` to be driven by `useEffect` with proper `AbortController` cleanup, as strictly required by Feature 6. Checked `response.ok` for HTTP errors.
+- **Options considered:** Leave as is vs Refactor to strict compliance.
+- **Decision & justification:** Refactored. The task strictly defines the `SavedLocation` shape and requires all requests to be inside `useEffect`. Aligning the code with the spec prevents point deductions during cross-check and ensures robust error handling.
+- **Concepts explained:** Strict TypeScript adherence, triggering `useEffect` with object references (timestamps), and managing async operations via state triggers.
+- **TODO:** Final Pull Request update.

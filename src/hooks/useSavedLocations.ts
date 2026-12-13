@@ -1,20 +1,22 @@
+import { useEffect, useState, useCallback } from 'react';
 import { useLocalStorage } from './useLocalStorage';
 import { savedLocationsReducer, type Action } from '../reducers/savedLocationsReducer';
 import type { SavedLocation, Units } from '../types';
-import type { WeatherData } from './useWeather';
+import type { WeatherResponse } from './useWeather';
 
-async function fetchUpdatedWeather(location: SavedLocation) {
+async function fetchUpdatedWeather(location: SavedLocation, signal: AbortSignal) {
   const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,weather_code&temperature_unit=${location.units === 'metric' ? 'celsius' : 'fahrenheit'}`;
-  const response = await fetch(weatherUrl);
+  const response = await fetch(weatherUrl, { signal });
+  if (!response.ok) throw new Error('Fetch failed');
   const data = await response.json();
-
   return {
-    temperature: data.current.temperature_2m,
-    weatherCode: data.current.weather_code,
+    tempC: data.current.temperature_2m,
+    code: data.current.weather_code,
+    fetchedAt: Date.now(),
   };
 }
 
-function createSavedLocation(weather: WeatherData, units: Units): SavedLocation {
+function createSavedLocation(weather: WeatherResponse, units: Units): SavedLocation {
   return {
     id: crypto.randomUUID(),
     name: weather.cityName,
@@ -22,10 +24,7 @@ function createSavedLocation(weather: WeatherData, units: Units): SavedLocation 
     longitude: weather.longitude,
     units: units,
     status: 'idle',
-    weather: {
-      temperature: weather.temperature,
-      weatherCode: weather.weatherCode,
-    },
+    weather: { tempC: weather.tempC, code: weather.code, fetchedAt: weather.fetchedAt },
   };
 }
 
@@ -34,35 +33,47 @@ export const useSavedLocations = () => {
     'saved_locations',
     [],
   );
+  const [refetchTarget, setRefetchTarget] = useState<SavedLocation | null>(null);
 
-  const dispatch = (action: Action) => {
-    setSavedLocations((prev) => savedLocationsReducer(prev, action));
-  };
+  // Оборачиваем в useCallback, чтобы ссылка на функцию не менялась
+  const dispatch = useCallback(
+    (action: Action) => {
+      setSavedLocations((prev) => savedLocationsReducer(prev, action));
+    },
+    [setSavedLocations],
+  );
 
-  const saveLocation = (weather: WeatherData, units: Units) => {
+  const saveLocation = (weather: WeatherResponse, units: Units) => {
     const isDuplicate = savedLocations.some(
       (loc) => loc.name === weather.cityName && loc.units === units,
     );
-
     if (isDuplicate) return;
-
     dispatch({ type: 'ADD', payload: createSavedLocation(weather, units) });
   };
 
-  const removeLocation = (id: string) => {
-    dispatch({ type: 'REMOVE', payload: id });
-  };
+  const removeLocation = (id: string) => dispatch({ type: 'REMOVE', payload: id });
+  const refetchLocation = (location: SavedLocation) => setRefetchTarget(location);
 
-  const refetchLocation = async (location: SavedLocation) => {
-    dispatch({ type: 'FETCH_START', payload: location.id });
+  useEffect(() => {
+    if (!refetchTarget) return;
+    const controller = new AbortController();
+    dispatch({ type: 'FETCH_START', payload: refetchTarget.id });
 
-    try {
-      const weather = await fetchUpdatedWeather(location);
-      dispatch({ type: 'FETCH_SUCCESS', payload: { id: location.id, weather } });
-    } catch {
-      dispatch({ type: 'FETCH_ERROR', payload: { id: location.id, error: 'Failed to update' } });
-    }
-  };
+    fetchUpdatedWeather(refetchTarget, controller.signal)
+      .then((weather) =>
+        dispatch({ type: 'FETCH_SUCCESS', payload: { id: refetchTarget.id, weather } }),
+      )
+      .catch((err: unknown) => {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        dispatch({
+          type: 'FETCH_ERROR',
+          payload: { id: refetchTarget.id, error: 'Failed to update' },
+        });
+      })
+      .finally(() => setRefetchTarget(null));
+
+    return () => controller.abort();
+  }, [refetchTarget, dispatch]);
 
   return { savedLocations, saveLocation, removeLocation, refetchLocation };
 };

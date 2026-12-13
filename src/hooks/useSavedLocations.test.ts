@@ -1,11 +1,12 @@
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, act, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useSavedLocations } from './useSavedLocations';
 
 const mockWeather = {
   cityName: 'London',
-  temperature: 20,
-  weatherCode: 0,
+  tempC: 20,
+  code: 0,
+  fetchedAt: 123,
   latitude: 51,
   longitude: 0,
 };
@@ -30,7 +31,6 @@ describe('useSavedLocations', () => {
     act(() => {
       result.current.saveLocation(mockWeather, 'metric');
     });
-
     const id = result.current.savedLocations[0].id;
     act(() => {
       result.current.removeLocation(id);
@@ -46,14 +46,17 @@ describe('useSavedLocations', () => {
     const location = result.current.savedLocations[0];
 
     vi.mocked(globalThis.fetch).mockResolvedValueOnce({
+      ok: true,
       json: () => Promise.resolve({ current: { temperature_2m: 25, weather_code: 1 } }),
     } as Response);
 
-    await act(async () => {
-      await result.current.refetchLocation(location);
+    act(() => {
+      result.current.refetchLocation(location);
     });
 
-    expect(result.current.savedLocations[0].status).toBe('success');
-    expect(result.current.savedLocations[0].weather?.temperature).toBe(25);
+    await waitFor(() => {
+      expect(result.current.savedLocations[0].status).toBe('success');
+      expect(result.current.savedLocations[0].weather?.tempC).toBe(25);
+    });
   });
 });

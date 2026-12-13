@@ -9,20 +9,14 @@ import './App.css';
 export function App() {
   const [searchParams, setSearchParams] = useState<SearchParams | null>(null);
   const { savedLocations, saveLocation, removeLocation, refetchLocation } = useSavedLocations();
-
-  const { weather, isLoading, error } = useWeather(
-    searchParams?.city || '',
-    searchParams?.units || 'metric',
-  );
+  const { weather, isLoading, error } = useWeather(searchParams);
 
   const handleSearch = (city: string, units: Units) => {
-    setSearchParams({ city, units });
+    setSearchParams({ city, units, timestamp: Date.now() });
   };
 
   const handleSave = () => {
-    if (weather && searchParams) {
-      saveLocation(weather, searchParams.units);
-    }
+    if (weather && searchParams) saveLocation(weather, searchParams.units);
   };
 
   return (

@@ -8,29 +8,22 @@ interface SavedLocationItemProps {
 
 export const SavedLocationItem = ({ location, onRemove, onRefetch }: SavedLocationItemProps) => {
   const unitSymbol = location.units === 'metric' ? '°C' : '°F';
-
   return (
     <li className="saved-item">
       <div className="saved-item-info">
-        <strong>{location.name}</strong>
-        <span>({unitSymbol})</span>
-
+        <strong>{location.name}</strong> <span>({unitSymbol})</span>
         {location.status === 'loading' && (
           <span style={{ fontSize: '12px', color: '#666' }}>Updating...</span>
         )}
-
         {location.status === 'error' && (
           <span style={{ color: 'red', fontSize: '12px' }}>{location.error}</span>
         )}
-
-        {}
         {location.weather && location.status !== 'loading' && (
           <span style={{ color: '#6c63ff', fontWeight: 'bold' }}>
-            Temp: {location.weather.temperature} {unitSymbol}
+            Temp: {location.weather.tempC} {unitSymbol}
           </span>
         )}
       </div>
-
       <div className="saved-item-actions">
         <button
           className="btn-refresh"
