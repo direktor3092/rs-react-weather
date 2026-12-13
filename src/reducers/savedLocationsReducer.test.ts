@@ -32,19 +32,20 @@ describe('savedLocationsReducer', () => {
 
   it('should update weather and status on FETCH_SUCCESS', () => {
     const state = [{ ...mockLocation, status: 'loading' as const }];
-    const weather = { temperature: 20, weatherCode: 0 };
-    const newState = savedLocationsReducer(state, {
-      type: 'FETCH_SUCCESS',
-      payload: { id: '1', weather },
+    const weather = { tempC: 20, code: 0, fetchedAt: 123456789 };
+    const newState = savedLocationsReducer(state, { 
+      type: 'FETCH_SUCCESS', 
+      payload: { id: '1', weather } 
     });
     expect(newState[0].status).toBe('success');
     expect(newState[0].weather).toEqual(weather);
   });
+
   it('should update error and status on FETCH_ERROR', () => {
     const state = [{ ...mockLocation, status: 'loading' as const }];
-    const newState = savedLocationsReducer(state, {
-      type: 'FETCH_ERROR',
-      payload: { id: '1', error: 'Network fail' },
+    const newState = savedLocationsReducer(state, { 
+      type: 'FETCH_ERROR', 
+      payload: { id: '1', error: 'Network fail' } 
     });
     expect(newState[0].status).toBe('error');
     expect(newState[0].error).toBe('Network fail');
