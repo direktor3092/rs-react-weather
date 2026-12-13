@@ -1,20 +1,38 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
+import { useState } from 'react';
+import { SearchBar } from './components/SearchBar';
+import { ResultsArea } from './components/ResultsArea';
+import { useWeather } from './hooks/useWeather';
+import { useSavedLocations } from './hooks/useSavedLocations';
+import type { Units, SearchParams } from './types';
+import './App.css';
+
 export function App() {
+  const [searchParams, setSearchParams] = useState<SearchParams | null>(null);
+  const { savedLocations, saveLocation, removeLocation, refetchLocation } = useSavedLocations();
+  const { weather, isLoading, error } = useWeather(searchParams);
+
+  const handleSearch = (city: string, units: Units) => {
+    setSearchParams({ city, units, timestamp: Date.now() });
+  };
+
+  const handleSave = () => {
+    if (weather && searchParams) saveLocation(weather, searchParams.units);
+  };
+
   return (
-    <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
-    </main>
+    <div className="app-container">
+      <h1>Weather Dashboard</h1>
+      <SearchBar onSearch={handleSearch} />
+      <ResultsArea
+        weather={weather}
+        isLoading={isLoading}
+        error={error}
+        searchParams={searchParams}
+        onSave={handleSave}
+        savedLocations={savedLocations}
+        onRemove={removeLocation}
+        onRefetch={refetchLocation}
+      />
+    </div>
   );
 }
