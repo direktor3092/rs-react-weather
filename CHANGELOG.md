@@ -175,3 +175,10 @@
 - **Decision & justification:** Refactored. The task strictly defines the `SavedLocation` shape and requires all requests to be inside `useEffect`. Aligning the code with the spec prevents point deductions during cross-check and ensures robust error handling.
 - **Concepts explained:** Strict TypeScript adherence, triggering `useEffect` with object references (timestamps), and managing async operations via state triggers.
 - **TODO:** Final Pull Request update.
+
+## 2026-12-13 — Final Fixes Based on Second Code Review
+
+- **Did:** Fixed the concurrent refetch bug by using a `timestamp` trigger object. Ensured data integrity by always fetching in Celsius and converting to Fahrenheit only for display (to strictly match `tempC` naming).
+- **Options considered:** Single `refetchTarget` vs Timestamp Object.
+- **Decision & justification:** I used `useLocalStorage` + a pure `reducer` function instead of `useReducer`. This hybrid approach allows the reducer to be unit-tested perfectly while retaining persistence. I also updated the API calls to always fetch Celsius, converting to Fahrenheit only on the UI layer to respect the spec's `tempC` field.
+- **Concepts explained:** Avoiding race conditions with `useEffect` cleanup, separation of data model and display logic (Celsius vs Fahrenheit), and timestamp-based effect triggering.

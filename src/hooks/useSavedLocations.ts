@@ -5,7 +5,7 @@ import type { SavedLocation, Units } from '../types';
 import type { WeatherResponse } from './useWeather';
 
 async function fetchUpdatedWeather(location: SavedLocation, signal: AbortSignal) {
-  const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,weather_code&temperature_unit=${location.units === 'metric' ? 'celsius' : 'fahrenheit'}`;
+  const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,weather_code&temperature_unit=celsius`;
   const response = await fetch(weatherUrl, { signal });
   if (!response.ok) throw new Error('Fetch failed');
   const data = await response.json();
@@ -33,9 +33,11 @@ export const useSavedLocations = () => {
     'saved_locations',
     [],
   );
-  const [refetchTarget, setRefetchTarget] = useState<SavedLocation | null>(null);
+  const [refetchTarget, setRefetchTarget] = useState<{
+    location: SavedLocation;
+    timestamp: number;
+  } | null>(null);
 
-  // Оборачиваем в useCallback, чтобы ссылка на функцию не менялась
   const dispatch = useCallback(
     (action: Action) => {
       setSavedLocations((prev) => savedLocationsReducer(prev, action));
@@ -52,25 +54,27 @@ export const useSavedLocations = () => {
   };
 
   const removeLocation = (id: string) => dispatch({ type: 'REMOVE', payload: id });
-  const refetchLocation = (location: SavedLocation) => setRefetchTarget(location);
+
+  const refetchLocation = (location: SavedLocation) => {
+    setRefetchTarget({ location, timestamp: Date.now() });
+  };
 
   useEffect(() => {
     if (!refetchTarget) return;
     const controller = new AbortController();
-    dispatch({ type: 'FETCH_START', payload: refetchTarget.id });
+    const { location } = refetchTarget;
 
-    fetchUpdatedWeather(refetchTarget, controller.signal)
-      .then((weather) =>
-        dispatch({ type: 'FETCH_SUCCESS', payload: { id: refetchTarget.id, weather } }),
-      )
+    dispatch({ type: 'FETCH_START', payload: location.id });
+
+    fetchUpdatedWeather(location, controller.signal)
+      .then((weather) => dispatch({ type: 'FETCH_SUCCESS', payload: { id: location.id, weather } }))
       .catch((err: unknown) => {
-        if (err instanceof Error && err.name === 'AbortError') return;
-        dispatch({
-          type: 'FETCH_ERROR',
-          payload: { id: refetchTarget.id, error: 'Failed to update' },
-        });
-      })
-      .finally(() => setRefetchTarget(null));
+        if (err instanceof Error && err.name === 'AbortError') {
+          dispatch({ type: 'FETCH_ERROR', payload: { id: location.id, error: 'Canceled' } });
+          return;
+        }
+        dispatch({ type: 'FETCH_ERROR', payload: { id: location.id, error: 'Failed to update' } });
+      });
 
     return () => controller.abort();
   }, [refetchTarget, dispatch]);

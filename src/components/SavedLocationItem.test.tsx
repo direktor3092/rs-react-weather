@@ -11,7 +11,7 @@ describe('SavedLocationItem', () => {
     longitude: 2.3,
     units: 'imperial',
     status: 'success',
-    weather: { tempC: 68, code: 0, fetchedAt: 123 },
+    weather: { tempC: 20, code: 0, fetchedAt: 123 },
   };
 
   it('should render location and handle remove/refetch', () => {

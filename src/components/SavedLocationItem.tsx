@@ -8,6 +8,13 @@ interface SavedLocationItemProps {
 
 export const SavedLocationItem = ({ location, onRemove, onRefetch }: SavedLocationItemProps) => {
   const unitSymbol = location.units === 'metric' ? '°C' : '°F';
+
+  const displayTemp = location.weather
+    ? location.units === 'imperial'
+      ? (location.weather.tempC * 9) / 5 + 32
+      : location.weather.tempC
+    : null;
+
   return (
     <li className="saved-item">
       <div className="saved-item-info">
@@ -18,9 +25,9 @@ export const SavedLocationItem = ({ location, onRemove, onRefetch }: SavedLocati
         {location.status === 'error' && (
           <span style={{ color: 'red', fontSize: '12px' }}>{location.error}</span>
         )}
-        {location.weather && location.status !== 'loading' && (
+        {displayTemp !== null && location.status !== 'loading' && (
           <span style={{ color: '#6c63ff', fontWeight: 'bold' }}>
-            Temp: {location.weather.tempC} {unitSymbol}
+            Temp: {Math.round(displayTemp)} {unitSymbol}
           </span>
         )}
       </div>
