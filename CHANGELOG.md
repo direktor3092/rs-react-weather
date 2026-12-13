@@ -87,3 +87,83 @@
 - **Decision & justification:** Refactored. Ignoring linter rules or using `@ts-ignore` is penalized by the course. Moving state updates to the render phase prevents cascading renders and improves performance.
 - **Concepts explained:** React 19 cascading renders, `prevCity` state tracking, separation of fetching logic.
 - **TODO:** Build `SavedLocations` UI and add Remove/Refetch actions.
+
+## 2026-12-12 — Implemented SavedLocations UI and Remove Action
+
+- **Did:** Created `SavedLocations` and `SavedLocationItem` components. Rendered the saved list on the screen and connected the `REMOVE` action to the delete button.
+- **Options considered:** Keep the list rendering inline in `App.tsx` vs extracting components. Criteria: separation of concerns, avoiding god components.
+- **Decision & justification:** Extracted to separate components. The list logic is now decoupled from the search logic, and `SavedLocationItem` can be reused or tested independently.
+- **Concepts explained:** Rendering lists with `.map()`, using the `key` prop (using `id` instead of array index), and lifting callbacks (`onRemove`) through component trees.
+- **TODO:** Implement refetch (refresh weather) for each saved location.
+
+## 2026-12-12 — Implemented Refetch for Saved Locations
+
+- **Did:** Added a "Refresh" button to `SavedLocationItem` and implemented `refetchLocation` in `useSavedLocations`. The per-item fetch lifecycle (`loading` -> `success`/`error`) is now fully working.
+- **Options considered:** N/A.
+- **Decision & justification:** N/A.
+- **Concepts explained:** Handling async operations for individual items in an array, updating specific items immutably using `map` in the reducer, and managing per-item loading states.
+- **TODO:** Implement `useLocalStorage` to persist data.
+
+## 2026-12-12 — Implemented useLocalStorage Custom Hook
+
+- **Did:** Created `useLocalStorage` custom hook for persistent state. Integrated it with `useSavedLocations` to ensure saved locations survive page reloads.
+- **Options considered:** Inline `localStorage` logic in the component vs custom hook. Criteria: reusability, separation of concerns, clean architecture.
+- **Decision & justification:** Extracted to `useLocalStorage`. It's a reusable hook that can store any serializable data, keeping components clean and adhering to the DRY principle. Added `try/catch` blocks for robust error handling.
+- **Concepts explained:** Lazy state initialization in `useState`, `as const` assertion, and synchronizing React state with browser storage using `useEffect`.
+- **TODO:** Implement Error Boundary.
+
+## 2026-12-12 — Error Boundary Architecture Decision
+
+- **Did:** Decided on the placement and fallback UI for the Error Boundary.
+- **Options considered:** Wrap the whole `App` vs. targeted components (`WeatherCard`, `SavedLocations`).
+- **Decision & justification:** I chose targeted placement. Wrapping the whole app would crash the entire UI on a minor component failure. The test button will be placed discreetly at the bottom, so it doesn't interfere with the main interface but is easily accessible to reviewers.
+- **Concepts explained:** Why Error Boundaries must be class components (lack of hook equivalents for `getDerivedStateFromError`), and what errors they do/don't catch.
+- **TODO:** Implement `ErrorBoundary` class component and the test trigger button.
+
+## 2026-12-12 — Implemented Error Boundary and Test Trigger
+
+- **Did:** Created a class-based `ErrorBoundary` component and a `TestErrorButton` that throws during render. Wrapped the `WeatherCard` in the boundary to prevent the whole app from crashing.
+- **Options considered:** Wrapping the whole `App` vs. targeted components.
+- **Decision & justification:** Targeted placement. It preserves the rest of the UI (search, saved locations) if the weather card crashes. The test button throws during the render phase (not in `onClick`), which is required for React to catch it.
+- **Concepts explained:** Class components, `getDerivedStateFromError`, `componentDidCatch`, and the difference between render errors (caught) and event handler errors (not caught).
+- **TODO:** Setup Vitest and React Testing Library for Feature 8 (Unit Tests).
+
+## 2026-12-12 — Extracted ResultsArea Component
+
+- **Did:** Extracted the results rendering logic from `App.tsx` into a new `ResultsArea` component to fix the `max-lines-per-function` linter warning. Moved the `SearchParams` interface to `types.ts`.
+- **Options considered:** N/A (fixing linter warning).
+- **Decision & justification:** Extracting keeps `App` focused on state and data fetching, while `ResultsArea` handles the presentation. This improves readability and maintainability.
+- **Concepts explained:** Component decomposition, passing multiple props, and keeping components small to satisfy linter rules.
+- **TODO:** Add unit tests for components and the custom hook.
+
+## 2026-12-12 — Prevented Duplicate Locations
+
+- **Did:** Added a check in `saveLocation` to prevent adding the same city (with the same units) multiple times.
+- **Options considered:** Allow duplicates (easier) vs. prevent duplicates (better UX).
+- **Decision & justification:** Chose to prevent duplicates using `.some()`. It improves user experience and keeps the list clean, even though the basic spec didn't explicitly forbid duplicates.
+- **Concepts explained:** Using array methods like `.some()` for validation, and checking state before dispatching actions.
+- **TODO:** Write unit tests.
+
+## 2026-12-12 — Achieved Test Coverage and Finalized Testing
+
+- **Did:** Added final unit tests for `useWeather`, `useSavedLocations`, and edge cases for `useLocalStorage` and the reducer. Achieved 85.82% Statement coverage and 64.47% Branch coverage, exceeding all RS School thresholds.
+- **Options considered:** Testing implementation details vs. user behavior.
+- **Decision & justification:** Used RTL to test components by finding elements the way a user would (roles, placeholder text). Mocked `fetch` using `vi.stubGlobal` to ensure no real network requests were made during tests. Did not aim for 100% coverage as testing trivial branches (like abort errors) is an anti-pattern and wastes time.
+- **Concepts explained:** `waitFor` for async state updates, mocking global APIs, `renderHook` for custom hooks, and `act()`.
+- **TODO:** Final deploy check and Pull Request creation.
+
+## 2026-12-12 — Implemented Modern UI and Styling
+
+- **Did:** Applied a custom Glassmorphism design using vanilla CSS. Added a custom font (Inter). Styled the search form, weather card, saved list, and Error Boundary fallback UI.
+- **Options considered:** Tailwind CSS vs Vanilla CSS.
+- **Decision & justification:** Chose Vanilla CSS. It keeps the project dependency-free and demonstrates a strong understanding of core CSS (Flexbox, gradients, backdrop-filter) without relying on utility classes.
+- **Concepts explained:** CSS class decomposition, pseudo-classes (`:hover`), and fixing layout shifts by changing the DOM structure in `ResultsArea`.
+- **TODO:** Fix the bug where saved locations don't show cached temperature immediately.
+
+## 2026-12-12 — Fixed Cached Temperature Display Bug
+
+- **Did:** Updated `SavedLocationItem` to show the cached temperature immediately after saving, without waiting for a refetch. Updated the corresponding unit test.
+- **Options considered:** Force a refetch on save vs. displaying the already fetched weather data.
+- **Decision & justification:** Displaying cached data. The weather data was already fetched and saved in the object. Forcing a refetch would waste API calls and confuse the user (they'd see "Updating..." immediately after saving).
+- **Concepts explained:** React conditional rendering, understanding how state updates propagate to child components.
+- **TODO:** Create Pull Request.
