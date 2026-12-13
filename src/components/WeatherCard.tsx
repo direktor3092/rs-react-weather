@@ -11,12 +11,12 @@ export const WeatherCard = ({ cityName, temperature, units, onSave }: WeatherCar
   const unitSymbol = units === 'metric' ? '°C' : '°F';
 
   return (
-    <div style={{ border: '1px solid gray', padding: '16px', marginTop: '16px' }}>
+    <div className="weather-card">
       <h2>{cityName}</h2>
-      <p>
-        Temperature: {temperature} {unitSymbol}
+      <p className="weather-temp">
+        {temperature} {unitSymbol}
       </p>
-      <button onClick={onSave} style={{ marginTop: '8px' }}>
+      <button onClick={onSave} className="save-btn">
         Save Location
       </button>
     </div>
