@@ -1,6 +1,5 @@
 import { useState } from 'react';
-
-export type Units = 'metric' | 'imperial';
+import type { Units } from '../types';
 
 interface SearchBarProps {
   onSearch: (city: string, units: Units) => void;
@@ -12,9 +11,7 @@ export const SearchBar = ({ onSearch }: SearchBarProps) => {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     if (!city.trim()) return;
-
     onSearch(city.trim(), units);
   };
 
@@ -26,11 +23,13 @@ export const SearchBar = ({ onSearch }: SearchBarProps) => {
         value={city}
         onChange={(e) => setCity(e.target.value)}
         placeholder="Enter city name"
+        aria-label="City name"
       />
       <select
         className="search-select"
         value={units}
         onChange={(e) => setUnits(e.target.value as Units)}
+        aria-label="Units"
       >
         <option value="metric">Metric (°C)</option>
         <option value="imperial">Imperial (°F)</option>

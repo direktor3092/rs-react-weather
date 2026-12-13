@@ -16,18 +16,6 @@ async function fetchUpdatedWeather(location: SavedLocation, signal: AbortSignal)
   };
 }
 
-function createSavedLocation(weather: WeatherResponse, units: Units): SavedLocation {
-  return {
-    id: crypto.randomUUID(),
-    name: weather.cityName,
-    latitude: weather.latitude,
-    longitude: weather.longitude,
-    units: units,
-    status: 'idle',
-    weather: { tempC: weather.tempC, code: weather.code, fetchedAt: weather.fetchedAt },
-  };
-}
-
 export const useSavedLocations = () => {
   const [savedLocations, setSavedLocations] = useLocalStorage<SavedLocation[]>(
     'saved_locations',
@@ -45,19 +33,34 @@ export const useSavedLocations = () => {
     [setSavedLocations],
   );
 
+  useEffect(() => {
+    setSavedLocations((prev) =>
+      prev.map((loc) => (loc.status === 'loading' ? { ...loc, status: 'idle' } : loc)),
+    );
+  }, [setSavedLocations]);
+
   const saveLocation = (weather: WeatherResponse, units: Units) => {
     const isDuplicate = savedLocations.some(
-      (loc) => loc.name === weather.cityName && loc.units === units,
+      (loc) => loc.latitude === weather.latitude && loc.longitude === weather.longitude,
     );
     if (isDuplicate) return;
-    dispatch({ type: 'ADD', payload: createSavedLocation(weather, units) });
+    dispatch({
+      type: 'ADD',
+      payload: {
+        id: crypto.randomUUID(),
+        name: weather.cityName,
+        latitude: weather.latitude,
+        longitude: weather.longitude,
+        units,
+        status: 'idle',
+        weather: { tempC: weather.tempC, code: weather.code, fetchedAt: weather.fetchedAt },
+      },
+    });
   };
 
   const removeLocation = (id: string) => dispatch({ type: 'REMOVE', payload: id });
-
-  const refetchLocation = (location: SavedLocation) => {
+  const refetchLocation = (location: SavedLocation) =>
     setRefetchTarget({ location, timestamp: Date.now() });
-  };
 
   useEffect(() => {
     if (!refetchTarget) return;
@@ -70,7 +73,7 @@ export const useSavedLocations = () => {
       .then((weather) => dispatch({ type: 'FETCH_SUCCESS', payload: { id: location.id, weather } }))
       .catch((err: unknown) => {
         if (err instanceof Error && err.name === 'AbortError') {
-          dispatch({ type: 'FETCH_ERROR', payload: { id: location.id, error: 'Canceled' } });
+          dispatch({ type: 'FETCH_ABORT', payload: location.id });
           return;
         }
         dispatch({ type: 'FETCH_ERROR', payload: { id: location.id, error: 'Failed to update' } });

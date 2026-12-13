@@ -12,16 +12,15 @@ export interface WeatherResponse {
 
 async function fetchWeatherData(city: string, signal: AbortSignal) {
   const geoResponse = await fetch(
-    `https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1&language=en&format=json`,
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`,
     { signal },
   );
-  if (!geoResponse.ok) throw new Error('Geocoding failed');
+  if (!geoResponse.ok) throw new Error('Network error');
   const geoData = await geoResponse.json();
 
   if (!geoData.results || geoData.results.length === 0) throw new Error('City not found');
 
   const { latitude, longitude, name } = geoData.results[0];
-
   const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&temperature_unit=celsius`;
   const weatherResponse = await fetch(weatherUrl, { signal });
   if (!weatherResponse.ok) throw new Error('Weather fetch failed');
@@ -57,7 +56,7 @@ export const useWeather = (searchParams: SearchParams | null) => {
       .then((data) => setWeather(data))
       .catch((err: unknown) => {
         if (err instanceof Error && err.name === 'AbortError') return;
-        setError('Failed to fetch weather data.');
+        setError(err instanceof Error ? err.message : 'Failed to fetch weather data.');
       })
       .finally(() => {
         if (!controller.signal.aborted) setIsLoading(false);

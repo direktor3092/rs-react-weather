@@ -43,7 +43,7 @@ describe('useWeather', () => {
     const { result } = renderHook(() => useWeather(searchParams));
 
     await waitFor(() => {
-      expect(result.current.error).toBe('Failed to fetch weather data.');
+      expect(result.current.error).toBe('City not found');
       expect(result.current.isLoading).toBe(false);
     });
   });

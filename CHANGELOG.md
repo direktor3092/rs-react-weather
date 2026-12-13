@@ -182,3 +182,10 @@
 - **Options considered:** Single `refetchTarget` vs Timestamp Object.
 - **Decision & justification:** I used `useLocalStorage` + a pure `reducer` function instead of `useReducer`. This hybrid approach allows the reducer to be unit-tested perfectly while retaining persistence. I also updated the API calls to always fetch Celsius, converting to Fahrenheit only on the UI layer to respect the spec's `tempC` field.
 - **Concepts explained:** Avoiding race conditions with `useEffect` cleanup, separation of data model and display logic (Celsius vs Fahrenheit), and timestamp-based effect triggering.
+
+## 2026-12-13 — Final Bug Fixes & Accessibility
+
+- **Did:** Fixed concurrency issue by adding `FETCH_ABORT` action. Resolved the `loading` state persistence bug by resetting interrupted statuses on mount. Added `encodeURIComponent` for city names. Improved error messages.
+- **Options considered:** Aborting without status change vs Setting to idle.
+- **Decision & justification:** Used `FETCH_ABORT` to set status back to `idle` so users can retry. Comparison of duplicates changed from name to coordinates. Added `aria-label` to inputs for screen readers. Deleted `package-lock.json`.
+- **Concepts explained:** AbortController cleanup nuances, derived state, and semantic HTML.
