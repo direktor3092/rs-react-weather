@@ -56,7 +56,12 @@ export const useWeather = (searchParams: SearchParams | null) => {
       .then((data) => setWeather(data))
       .catch((err: unknown) => {
         if (err instanceof Error && err.name === 'AbortError') return;
-        setError(err instanceof Error ? err.message : 'Failed to fetch weather data.');
+
+        if (err instanceof Error && err.message === 'City not found') {
+          setError('City not found. Please check the name.');
+        } else {
+          setError('Failed to fetch weather data.');
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setIsLoading(false);

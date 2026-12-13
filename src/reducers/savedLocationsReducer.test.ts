@@ -2,16 +2,16 @@ import { describe, it, expect } from 'vitest';
 import { savedLocationsReducer } from './savedLocationsReducer';
 import type { SavedLocation } from '../types';
 
-describe('savedLocationsReducer', () => {
-  const mockLocation: SavedLocation = {
-    id: '1',
-    name: 'London',
-    latitude: 51.5,
-    longitude: -0.1,
-    units: 'metric',
-    status: 'idle',
-  };
+const mockLocation: SavedLocation = {
+  id: '1',
+  name: 'London',
+  latitude: 51.5,
+  longitude: -0.1,
+  units: 'metric',
+  status: 'idle',
+};
 
+describe('savedLocationsReducer', () => {
   it('should add a new location', () => {
     const newState = savedLocationsReducer([], { type: 'ADD', payload: mockLocation });
     expect(newState).toHaveLength(1);
@@ -49,5 +49,11 @@ describe('savedLocationsReducer', () => {
     });
     expect(newState[0].status).toBe('error');
     expect(newState[0].error).toBe('Network fail');
+  });
+
+  it('should reset status to idle on FETCH_ABORT', () => {
+    const state = [{ ...mockLocation, status: 'loading' as const }];
+    const newState = savedLocationsReducer(state, { type: 'FETCH_ABORT', payload: '1' });
+    expect(newState[0].status).toBe('idle');
   });
 });

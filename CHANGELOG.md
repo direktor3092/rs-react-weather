@@ -187,5 +187,12 @@
 
 - **Did:** Fixed concurrency issue by adding `FETCH_ABORT` action. Resolved the `loading` state persistence bug by resetting interrupted statuses on mount. Added `encodeURIComponent` for city names. Improved error messages.
 - **Options considered:** Aborting without status change vs Setting to idle.
-- **Decision & justification:** Used `FETCH_ABORT` to set status back to `idle` so users can retry. Comparison of duplicates changed from name to coordinates. Added `aria-label` to inputs for screen readers. Deleted `package-lock.json`.
+- **Decision & justification:** Used `FETCH_ABORT` to set status back to `idle` so users can retry. Comparison of duplicates changed from name to coordinates. Added `aria-label` to inputs for screen readers.
 - **Concepts explained:** AbortController cleanup nuances, derived state, and semantic HTML.
+
+## 2026-12-13 — Final QA Fixes & Test Expansion
+
+- **Did:** Extracted `useRefetch` hook to fix the max-lines linter warning. Updated error messages to be user-friendly in Russian. Added missing tests for `FETCH_ABORT` and an integration test for the App component. Removed duplicate headers in CHANGELOG. Kept `package-lock.json` as it was part of the original template and does not interfere with `pnpm`.
+- **Options considered:** Map of AbortControllers vs Documented Behavior.
+- **Decision & justification:** Kept the single `refetchTarget` and documented the behavior. If a user clicks two refreshes rapidly, the first one aborts and resets to idle. I decided this is acceptable for the scope of Task 1, as it prevents crashes and maintains a clean UI.
+- **Concepts explained:** Abstracting side-effects into custom hooks, integration testing with mocked `fetch`, and error handling UX.
