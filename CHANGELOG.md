@@ -1,1 +1,33 @@
 # Decision log — Character Catalog (Task 2)
+
+## 2026-12-18 — Архитектурные решения по роутингу
+
+- **Did:** Зафиксированы выбор роутера, режима, URL-схемы и стратегии E2E до начала реализации.
+- **Options considered:**
+  - Роутер: React Router vs TanStack Router.
+  - Режим React Router: declarative vs data.
+  - URL-схема: деталь через query (`?details=1`) vs вложенный path-маршрут (`/characters/:id`) с query для состояния списка.
+  - E2E: inline-спеки vs Page Object; реальный API vs мокирование сети через `page.route`.
+- **Decision & justification:**
+  - Выбран **React Router**, потому что это канонический вариант в курсе, больше документации и примеров, и он хорошо вписывается в связку для следующих тасков (React Router → Redux Toolkit → RTK Query). TanStack Router даёт более строгую типизацию search params, но выше порог входа и риск ошибок в рамках этого задания.
+  - Выбран **declarative-режим** (`BrowserRouter` + `Routes`/`Route` + `Outlet`), потому что фокус задания — роутинг и URL-состояние, а не loaders/actions. Declarative проще понимать и тестировать через `MemoryRouter`, а загрузка данных остаётся в `useEffect` + `AbortController`.
+  - Выбрана URL-схема `/characters?page=1&search=rick` для списка и `/characters/:id?page=1&search=rick` для детали. Path-параметр идентифицирует ресурс (персонажа), query-параметры хранят состояние списка (пагинация, поиск). `?page=1` присутствует всегда по FAQ; index-маршрут редиректит на `/characters?page=1` с `replace`.
+  - Выбран **Playwright E2E** с inline-спеками и мокированием через `page.route` для сценариев: пагинация, открытие/закрытие детали, поиск, 404. Моки дают детерминированность и независимость от внешнего API; role-based локаторы и web-first assertions делают тесты устойчивыми.
+- **Concepts explained:** клиентский роутинг vs серверный, History API (`pushState`/`replaceState`/`popstate`), SPA fallback на `index.html`, URL как единственный источник истины, вложенные маршруты и `Outlet`, `useSearchParams` vs `useParams`, авто-ожидания Playwright и `page.route`.
+- **TODO:** Установить React Router, создать layout и маршруты, реализовать список с URL-синхронизацией, master-detail, unit-тесты, E2E, деплой с SPA fallback.
+
+## 2026-12-18 — API-слой и типы персонажей
+
+- **Did:** Добавлены `src/api/types.ts` (`Character`, `Info`, `CharactersResponse`, union-типы статуса и пола) и `src/api/characters.ts` (`fetchCharacters`, `fetchCharacterById`, класс `ApiError`). Использованы `URLSearchParams`, обработка 404 как пустого результата для списка, проверка `response.ok`, передача `AbortSignal`.
+- **Options considered:** N/A (реализация уже зафиксированной архитектуры; структура запросов и ответов определяется Rick & Morty API).
+- **Decision & justification:** N/A.
+- **Concepts explained:** строгая типизация ответов API без `any`, `URLSearchParams` для безопасного query, зачем нужен свой `ApiError` со `status`, почему 404 при поиске — это пустой список, а не ошибка, и как `AbortSignal` защищает от устаревших запросов.
+- **TODO:** Роутер, shared layout, About, 404.
+
+## 2026-12-18 — Роутер, shared layout, About и 404
+
+- **Did:** Настроен declarative React Router (`BrowserRouter`, `Routes`, `Route`), добавлен `Layout` с `NavLink` и `Outlet`, index-редирект `/` → `/characters?page=1` с `replace`, страницы `AboutPage`, `NotFoundPage` (`*`) и заглушка `CharactersPage`. Обновлены unit smoke-тест и e2e smoke-тест.
+- **Options considered:** N/A (реализация выбранного ранее declarative-режима и URL-схемы).
+- **Decision & justification:** N/A.
+- **Concepts explained:** разница `BrowserRouter` и `MemoryRouter` для тестов, роль `Outlet` во вложенных маршрутах, `Navigate replace` для редиректа без записи в историю, как `NavLink` определяет активное состояние, `path="*"` как catch-all для 404.
+- **TODO:** Список с URL-синхронизацией (`page`, `search`), master-detail через `Outlet`, unit- и E2E-тесты, деплой с SPA fallback.
