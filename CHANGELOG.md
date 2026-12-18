@@ -31,3 +31,11 @@
 - **Decision & justification:** N/A.
 - **Concepts explained:** разница `BrowserRouter` и `MemoryRouter` для тестов, роль `Outlet` во вложенных маршрутах, `Navigate replace` для редиректа без записи в историю, как `NavLink` определяет активное состояние, `path="*"` как catch-all для 404.
 - **TODO:** Список с URL-синхронизацией (`page`, `search`), master-detail через `Outlet`, unit- и E2E-тесты, деплой с SPA fallback.
+
+## 2026-12-18 — Список с URL-синхронизацией и поиском
+
+- **Did:** Добавлены `useCharacters` (загрузка списка с `AbortController` и состояниями loading/error), `SearchBar` (контролируемый ввод + сабмит), `Pagination` (Prev/Next + «Page X of Y»), `CharacterCard` и полноценная `CharactersPage`. Страница читает `page` и `search` из `useSearchParams`, нормализует невалидный/отсутствующий `page` через `replace` на `?page=1`, сбрасывает `page=1` при смене поиска.
+- **Options considered:** N/A (реализация зафиксированной URL-схемы и declarative-режима).
+- **Decision & justification:** N/A.
+- **Concepts explained:** URL как единственный источник истины, `useSearchParams` (чтение/запись query), `replace` vs push в истории, `AbortController` в `useEffect` против гонки запросов, `key` для переинициализации локального стейта при внешнем изменении URL.
+- **TODO:** Master-detail через `Outlet` (`CharacterDetail`, вложенный маршрут `:id`), unit- и E2E-тесты, деплой с SPA fallback.
