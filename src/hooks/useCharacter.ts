@@ -10,16 +10,16 @@ export interface UseCharacterResult {
 
 export function useCharacter(id: number | null): UseCharacterResult {
   const [character, setCharacter] = useState<Character | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(id !== null);
   const [error, setError] = useState<string | null>(null);
   const [prevId, setPrevId] = useState<number | null>(id);
 
-  if (id !== prevId) {
-    setPrevId(id);
-    setIsLoading(id !== null);
-    setError(null);
-    if (id === null) setCharacter(null);
-  }
+if (id !== prevId) {
+  setPrevId(id);
+  setIsLoading(id !== null);
+  setError(null);
+  setCharacter(null);
+}
 
   useEffect(() => {
     if (id === null) return;
