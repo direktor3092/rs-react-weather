@@ -4,6 +4,7 @@ import { CharactersPage } from './pages/CharactersPage';
 import { CharacterDetail } from './components/CharacterDetail';
 import { AboutPage } from './pages/AboutPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import './App.css';
 
 export function App() {
   return (
