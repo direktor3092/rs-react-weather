@@ -47,3 +47,11 @@
 - **Decision & justification:** N/A.
 - **Concepts explained:** вложенные маршруты и роль `Outlet` в master-detail; `useParams` для path-параметра; передача `search` в `Link`/`navigate` для сохранения состояния списка; `AbortController` в `useCharacter` против гонки запросов; защита от невалидного `:id` без `as`/`any`.
 - **TODO:** Unit-тесты (routing, пагинация, поиск, деталь, 404) с `MemoryRouter` и моками `fetch`; E2E Playwright (`page.route` + сценарии); деплой с SPA fallback; обновление smoke-тестов.
+
+## 2026-12-19 — Стратегия тестирования
+
+- **Did:** Зафиксировано разделение unit/RTL и E2E-тестов до их написания; для тестируемости маршрутов вынесен `AppRoutes` из `App`.
+- **Options considered:** что покрывать unit/RTL, что E2E; как мокать сеть (Vitest mocks vs MSW; `page.route` vs реальный API).
+- **Decision & justification:** Unit/RTL — рендер маршрутов через `MemoryRouter` с `initialEntries`, моки `fetch` через `vi.stubGlobal`; покрываем API-слой, хуки, список, пагинацию, сброс `page` при поиске, нормализацию невалидного `page`, открытие/закрытие детали, 404, About. E2E Playwright — против собранного приложения (`pnpm build && pnpm preview`), моки `page.route` с фикстурами; сценарии: пагинация, master-detail open/close, поиск, 404. Разделение: unit — быстрые точные проверки логики и компонентов; E2E — сквозные пользовательские сценарии в реальном браузере.
+- **Concepts explained:** разница unit/integration/E2E, `MemoryRouter`, `vi.stubGlobal`, `page.route`, web-first assertions, зачем выносить `AppRoutes` для тестов.
+- **TODO:** Написать unit-тесты (API, хуки, компоненты/роутинг), затем E2E-спеки, деплой с SPA fallback.
