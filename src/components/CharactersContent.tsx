@@ -32,7 +32,7 @@ export function CharactersContent({
   }
 
   return (
-    <>
+    <div className="characters-content">
       <ul className="character-grid">
         {characters.map((character) => (
           <li key={character.id}>
@@ -41,6 +41,6 @@ export function CharactersContent({
         ))}
       </ul>
       {info && <Pagination page={page} pages={info.pages} onPageChange={onPageChange} />}
-    </>
+    </div>
   );
 }

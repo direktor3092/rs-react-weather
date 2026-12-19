@@ -39,3 +39,11 @@
 - **Decision & justification:** N/A.
 - **Concepts explained:** URL как единственный источник истины, `useSearchParams` (чтение/запись query), `replace` vs push в истории, `AbortController` в `useEffect` против гонки запросов, `key` для переинициализации локального стейта при внешнем изменении URL.
 - **TODO:** Master-detail через `Outlet` (`CharacterDetail`, вложенный маршрут `:id`), unit- и E2E-тесты, деплой с SPA fallback.
+
+## 2026-12-19 — Master-detail через вложенный маршрут и Outlet
+
+- **Did:** Добавлены `useCharacter` (загрузка персонажа с `AbortController`), `CharacterDetail` (loading/error/данные, кнопка Close, сохранение query при закрытии), вложенный маршрут `/characters/:id` внутри `/characters`, `<Outlet />` в `CharactersPage`. `CharacterCard` превращена в `Link` с `to={{ pathname, search }}` для сохранения `page` и `search` при открытии детали. Добавлены стили детали.
+- **Options considered:** N/A (реализация выбранной URL-схемы с path-параметром и вложенным маршрутом).
+- **Decision & justification:** N/A.
+- **Concepts explained:** вложенные маршруты и роль `Outlet` в master-detail; `useParams` для path-параметра; передача `search` в `Link`/`navigate` для сохранения состояния списка; `AbortController` в `useCharacter` против гонки запросов; защита от невалидного `:id` без `as`/`any`.
+- **TODO:** Unit-тесты (routing, пагинация, поиск, деталь, 404) с `MemoryRouter` и моками `fetch`; E2E Playwright (`page.route` + сценарии); деплой с SPA fallback; обновление smoke-тестов.
