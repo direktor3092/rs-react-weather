@@ -36,6 +36,10 @@ export async function fetchCharacters(
     };
   }
 
+  if (response.status === 429) {
+    throw new ApiError('Too many requests. Please wait a bit and try again.', 429);
+  }
+
   if (!response.ok) {
     throw new ApiError(`Failed to fetch characters (${response.status})`, response.status);
   }
@@ -45,6 +49,14 @@ export async function fetchCharacters(
 
 export async function fetchCharacterById(id: number, signal?: AbortSignal): Promise<Character> {
   const response = await fetch(`${API_BASE}/character/${id}`, { signal });
+
+  if (response.status === 404) {
+    throw new ApiError('Character not found.', 404);
+  }
+
+  if (response.status === 429) {
+    throw new ApiError('Too many requests. Please wait a bit and try again.', 429);
+  }
 
   if (!response.ok) {
     throw new ApiError(`Failed to fetch character ${id} (${response.status})`, response.status);

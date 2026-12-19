@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchCharacters } from '../api/characters';
+import { ApiError, fetchCharacters } from '../api/characters';
 import type { Character, Info } from '../api/types';
 
 export interface UseCharactersResult {
@@ -34,7 +34,9 @@ export function useCharacters(page: number, search: string): UseCharactersResult
       })
       .catch((err: unknown) => {
         if (err instanceof Error && err.name === 'AbortError') return;
-        setError('Failed to load characters. Please try again.');
+        setError(
+          err instanceof ApiError ? err.message : 'Failed to load characters. Please try again.',
+        );
         setCharacters([]);
         setInfo(null);
       })
