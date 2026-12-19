@@ -25,15 +25,15 @@ function mockResponse(body: unknown, init?: { ok?: boolean; status?: number }): 
   } as Response;
 }
 
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn());
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe('fetchCharacters', () => {
-  beforeEach(() => {
-    vi.stubGlobal('fetch', vi.fn());
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it('returns data and sends page/search in query', async () => {
     const payload = {
       info: { count: 1, pages: 1, next: null, prev: null },
@@ -80,14 +80,6 @@ describe('fetchCharacters', () => {
 });
 
 describe('fetchCharacterById', () => {
-  beforeEach(() => {
-    vi.stubGlobal('fetch', vi.fn());
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it('returns a character by id', async () => {
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(mockResponse(mockCharacter));
 
