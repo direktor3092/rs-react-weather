@@ -14,12 +14,12 @@ export function useCharacter(id: number | null): UseCharacterResult {
   const [error, setError] = useState<string | null>(null);
   const [prevId, setPrevId] = useState<number | null>(id);
 
-if (id !== prevId) {
-  setPrevId(id);
-  setIsLoading(id !== null);
-  setError(null);
-  setCharacter(null);
-}
+  if (id !== prevId) {
+    setPrevId(id);
+    setIsLoading(id !== null);
+    setError(null);
+    setCharacter(null);
+  }
 
   useEffect(() => {
     if (id === null) return;
