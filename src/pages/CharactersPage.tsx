@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useSearchParams } from 'react-router';
+import { Outlet, useSearchParams } from 'react-router';
 import { useCharacters } from '../hooks/useCharacters';
 import { SearchBar } from '../components/SearchBar';
 import { CharactersContent } from '../components/CharactersContent';
@@ -56,6 +56,7 @@ export function CharactersPage() {
         page={page}
         onPageChange={handlePageChange}
       />
+      <Outlet />
     </section>
   );
 }
