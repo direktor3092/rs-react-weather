@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useMatch } from 'react-router';
 import type { Character } from '../api/types';
 
 interface CharacterCardProps {
@@ -7,12 +7,15 @@ interface CharacterCardProps {
 
 export function CharacterCard({ character }: CharacterCardProps) {
   const location = useLocation();
+  const match = useMatch('/characters/:id');
+  const isSelected = match?.params.id === String(character.id);
 
   return (
     <Link
       to={{ pathname: `/characters/${character.id}`, search: location.search }}
-      className="character-card"
+      className={`character-card${isSelected ? ' character-card--selected' : ''}`}
       aria-label={`View details for ${character.name}`}
+      aria-current={isSelected ? 'page' : undefined}
     >
       <img src={character.image} alt={character.name} className="character-avatar" />
       <div className="character-info">
