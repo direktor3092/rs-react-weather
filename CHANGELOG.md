@@ -55,3 +55,11 @@
 - **Decision & justification:** Unit/RTL — рендер маршрутов через `MemoryRouter` с `initialEntries`, моки `fetch` через `vi.stubGlobal`; покрываем API-слой, хуки, список, пагинацию, сброс `page` при поиске, нормализацию невалидного `page`, открытие/закрытие детали, 404, About. E2E Playwright — против собранного приложения (`pnpm build && pnpm preview`), моки `page.route` с фикстурами; сценарии: пагинация, master-detail open/close, поиск, 404. Разделение: unit — быстрые точные проверки логики и компонентов; E2E — сквозные пользовательские сценарии в реальном браузере.
 - **Concepts explained:** разница unit/integration/E2E, `MemoryRouter`, `vi.stubGlobal`, `page.route`, web-first assertions, зачем выносить `AppRoutes` для тестов.
 - **TODO:** Написать unit-тесты (API, хуки, компоненты/роутинг), затем E2E-спеки, деплой с SPA fallback.
+
+## 2026-12-20 — Мобильный оверлей для панели детали
+
+- **Did:** На ширине <900px `CharacterDetail` рендерится как фиксированная боковая панель поверх списка с затемнённым фоном; добавлено закрытие по `Escape`; прокрутка страницы блокируется через CSS `:has`. `scrollIntoView` убран.
+- **Options considered:** оставить деталь в потоке под списком vs фиксированный оверлей/боковая панель на мобильных.
+- **Decision & justification:** Выбран оверлей на мобильных, потому что при потоковой раскладке деталь оказывалась далеко внизу и пользователь её не замечал. На десктопе оставляем двухколоночный grid с sticky-панелью.
+- **Concepts explained:** media queries, `position: fixed`, `:has()`, доступность (декоративный фон скрыт `aria-hidden`), обработка `Escape`.
+- **TODO:** unit-тесты, E2E Playwright, деплой с SPA fallback.

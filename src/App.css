@@ -273,3 +273,44 @@
   gap: 16px;
   min-width: 0;
 }
+
+.character-detail-backdrop {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .character-detail-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 90;
+  }
+
+  .character-detail {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(420px, 92vw);
+    z-index: 100;
+    border-radius: 16px 0 0 16px;
+    overflow-y: auto;
+    margin: 0;
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.25);
+    animation: detail-slide-in 0.2s ease-out;
+  }
+
+  body:has(.character-detail) {
+    overflow: hidden;
+  }
+}
+
+@keyframes detail-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
