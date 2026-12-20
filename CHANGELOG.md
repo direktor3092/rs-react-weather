@@ -79,3 +79,11 @@
 - **Decision & justification:** N/A.
 - **Concepts explained:** `page.route` + `route.fulfill`, role-based локаторы, web-first assertions (`toHaveURL`), `goBack` для проверки History API, изоляция тестов через моки сети.
 - **TODO:** Деплой на Vercel с SPA fallback, PR.
+
+## 2026-12-21 — Уточнение метрик покрытия
+
+- **Did:** После финальных UI- и pagination-изменений пересчитаны метрики покрытия: Statements 92.02%, Branches 83.00%, Functions 96.49%, Lines 93.52%. Обновлены числа в описании PR. Старая запись о покрытии оставлена без изменений как историческая (append-only).
+- **Options considered:** N/A.
+- **Decision & justification:** N/A.
+- **Concepts explained:** Почему покрытие меняется при добавлении нового кода и тестов; почему важно синхронизировать цифры в PR-описании, README/CHANGELOG и фактическим выводом `pnpm coverage`.
+- **TODO:** Финальная проверка CI и ревью.
