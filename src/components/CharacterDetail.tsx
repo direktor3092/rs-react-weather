@@ -33,7 +33,12 @@ export function CharacterDetail() {
 
   return (
     <>
-      <div className="character-detail-backdrop" aria-hidden="true" />
+      <button
+        type="button"
+        className="character-detail-backdrop"
+        aria-label="Dismiss backdrop"
+        onClick={handleClose}
+      />
       <aside className="character-detail" aria-label="Character details">
         <button type="button" className="detail-close-btn" onClick={handleClose}>
           Close

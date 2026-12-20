@@ -3,7 +3,7 @@ export function AboutPage() {
     <section className="about-page">
       <h1>About</h1>
       <p>
-        Character Catalog — учебный SPA-проект в рамках курса{' '}
+        Character Catalog: учебный SPA-проект в рамках курса{' '}
         <a
           href="https://github.com/rolling-scopes-school/tasks/tree/master/react"
           target="_blank"
@@ -14,7 +14,7 @@ export function AboutPage() {
         .
       </p>
       <p>
-        Автор: direktor3092 —{' '}
+        Автор: direktor3092 ·{' '}
         <a href="https://github.com/direktor3092" target="_blank" rel="noreferrer">
           GitHub
         </a>

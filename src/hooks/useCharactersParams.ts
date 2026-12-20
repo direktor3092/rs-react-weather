@@ -8,6 +8,12 @@ function parsePage(raw: string | null): number {
   return n;
 }
 
+function scrollToTop() {
+  if (window.scrollY > 0) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
 export function useCharactersParams() {
   const [searchParams, setSearchParams] = useSearchParams();
   const rawPage = searchParams.get('page');
@@ -31,12 +37,14 @@ export function useCharactersParams() {
     }
     next.set('page', '1');
     setSearchParams(next);
+    scrollToTop();
   };
 
   const changePage = (newPage: number) => {
     const next = new URLSearchParams(searchParams);
     next.set('page', String(newPage));
     setSearchParams(next);
+    scrollToTop();
   };
 
   return { page, search, changeSearch, changePage };

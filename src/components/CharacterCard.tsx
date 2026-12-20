@@ -21,10 +21,14 @@ export function CharacterCard({ character, index }: CharacterCardProps) {
       aria-current={isSelected ? 'page' : undefined}
     >
       <CharacterAvatar src={character.image} alt={character.name} className="character-avatar" />
+      <span
+        className={`character-status character-status--${character.status.toLowerCase()}`}
+        aria-hidden="true"
+      />
       <div className="character-info">
         <h3>{character.name}</h3>
         <p>
-          {character.status} — {character.species}
+          {character.status} · {character.species}
         </p>
       </div>
     </Link>
