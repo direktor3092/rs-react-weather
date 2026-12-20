@@ -63,3 +63,11 @@
 - **Decision & justification:** Выбран оверлей на мобильных, потому что при потоковой раскладке деталь оказывалась далеко внизу и пользователь её не замечал. На десктопе оставляем двухколоночный grid с sticky-панелью.
 - **Concepts explained:** media queries, `position: fixed`, `:has()`, доступность (декоративный фон скрыт `aria-hidden`), обработка `Escape`.
 - **TODO:** unit-тесты, E2E Playwright, деплой с SPA fallback.
+
+## 2026-12-20 — Завершены unit-тесты
+
+- **Did:** Написаны тесты для API-слоя, хуков, компонентов и маршрутов; достигнуто покрытие Statements 94.11%, Branches 84.09%, Functions 100%, Lines 95.54%.
+- **Options considered:** N/A (реализация зафиксированной стратегии).
+- **Decision & justification:** N/A.
+- **Concepts explained:** `MemoryRouter` + `initialEntries`, `vi.stubGlobal('fetch')`, `renderHook`, `waitFor`, `fireEvent`, нормализация URL, проверка `aria-current` и навигации по `Escape`.
+- **TODO:** E2E Playwright, деплой с SPA fallback, PR.
