@@ -16,7 +16,7 @@ export function CharacterCard({ character, index }: CharacterCardProps) {
     <Link
       to={{ pathname: `/characters/${character.id}`, search: location.search }}
       className={`character-card${isSelected ? ' character-card--selected' : ''}`}
-      style={{ animationDelay: `${(index ?? 0) * 40}ms` }}
+      style={{ animationDelay: `${Math.min(index ?? 0, 9) * 40}ms` }}
       aria-label={`View details for ${character.name}`}
       aria-current={isSelected ? 'page' : undefined}
     >
