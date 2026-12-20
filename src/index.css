@@ -1,0 +1,70 @@
+* {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #c7d2fe transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #c7d2fe;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #a5b4fc;
+}
+
+:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #1f2937;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(79, 70, 229, 0.18), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(6, 182, 212, 0.16), transparent 55%),
+    radial-gradient(700px 500px at 50% 120%, rgba(16, 185, 129, 0.12), transparent 60%), #f5f7fb;
+  min-height: 100vh;
+}
+
+a {
+  color: #4f46e5;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* Анимация только по opacity — без transform, чтобы не ломать position: fixed */
+.app-main > * {
+  animation: page-in 0.25s ease;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-main > *,
+  .character-card,
+  .character-detail,
+  .skeleton-avatar,
+  .skeleton-line,
+  .empty-state-icon,
+  .not-found-code {
+    animation: none !important;
+    transition: none !important;
+  }
+}
