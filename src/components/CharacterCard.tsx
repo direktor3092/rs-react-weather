@@ -1,5 +1,6 @@
 import { Link, useLocation, useMatch } from 'react-router';
 import type { Character } from '../api/types';
+import { CharacterAvatar } from './CharacterAvatar';
 
 interface CharacterCardProps {
   character: Character;
@@ -17,7 +18,7 @@ export function CharacterCard({ character }: CharacterCardProps) {
       aria-label={`View details for ${character.name}`}
       aria-current={isSelected ? 'page' : undefined}
     >
-      <img src={character.image} alt={character.name} className="character-avatar" />
+      <CharacterAvatar src={character.image} alt={character.name} className="character-avatar" />
       <div className="character-info">
         <h3>{character.name}</h3>
         <p>
