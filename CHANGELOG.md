@@ -71,3 +71,11 @@
 - **Decision & justification:** N/A.
 - **Concepts explained:** `MemoryRouter` + `initialEntries`, `vi.stubGlobal('fetch')`, `renderHook`, `waitFor`, `fireEvent`, нормализация URL, проверка `aria-current` и навигации по `Escape`.
 - **TODO:** E2E Playwright, деплой с SPA fallback, PR.
+
+## 2026-12-20 — E2E-тесты Playwright
+
+- **Did:** Добавлены E2E-спеки `e2e/catalog.spec.ts` и фикстуры `e2e/fixtures.ts`; сеть мокируется через `page.route` для детерминированных прогонов. Покрыты сценарии: пагинация с URL, master-detail open/close с сохранением query, поиск со сбросом `page=1`, 404, редирект `/` → `/characters?page=1`.
+- **Options considered:** N/A (реализация зафиксированной стратегии E2E).
+- **Decision & justification:** N/A.
+- **Concepts explained:** `page.route` + `route.fulfill`, role-based локаторы, web-first assertions (`toHaveURL`), `goBack` для проверки History API, изоляция тестов через моки сети.
+- **TODO:** Деплой на Vercel с SPA fallback, PR.
