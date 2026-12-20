@@ -20,7 +20,22 @@ export function CharactersContent({
   onPageChange,
 }: CharactersContentProps) {
   if (isLoading) {
-    return <p className="status-message">Loading characters...</p>;
+    return (
+      <>
+        <p className="visually-hidden">Loading characters...</p>
+        <ul className="character-grid" aria-hidden="true">
+          {Array.from({ length: 9 }).map((_, i) => (
+            <li key={i}>
+              <div className="skeleton-card">
+                <div className="skeleton-avatar" />
+                <div className="skeleton-line" />
+                <div className="skeleton-line skeleton-line--short" />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </>
+    );
   }
 
   if (error) {
@@ -34,9 +49,9 @@ export function CharactersContent({
   return (
     <div className="characters-content">
       <ul className="character-grid">
-        {characters.map((character) => (
+        {characters.map((character, index) => (
           <li key={character.id}>
-            <CharacterCard character={character} />
+            <CharacterCard character={character} index={index} />
           </li>
         ))}
       </ul>

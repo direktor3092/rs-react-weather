@@ -4,9 +4,10 @@ import { CharacterAvatar } from './CharacterAvatar';
 
 interface CharacterCardProps {
   character: Character;
+  index?: number;
 }
 
-export function CharacterCard({ character }: CharacterCardProps) {
+export function CharacterCard({ character, index }: CharacterCardProps) {
   const location = useLocation();
   const match = useMatch('/characters/:id');
   const isSelected = match?.params.id === String(character.id);
@@ -15,6 +16,7 @@ export function CharacterCard({ character }: CharacterCardProps) {
     <Link
       to={{ pathname: `/characters/${character.id}`, search: location.search }}
       className={`character-card${isSelected ? ' character-card--selected' : ''}`}
+      style={{ animationDelay: `${(index ?? 0) * 40}ms` }}
       aria-label={`View details for ${character.name}`}
       aria-current={isSelected ? 'page' : undefined}
     >
