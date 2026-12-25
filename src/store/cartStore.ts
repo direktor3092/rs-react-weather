@@ -1,0 +1,75 @@
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import type { CartItem } from '../types/shop';
+
+interface CartState {
+  items: CartItem[];
+  addItem: (product: { id: number; title: string; price: number }) => void;
+  removeItem: (productId: number) => void;
+  updateQuantity: (productId: number, quantity: number) => void;
+  clearCart: () => void;
+}
+
+export const useCartStore = create<CartState>()(
+  persist(
+    (set) => ({
+      items: [],
+
+      addItem: (product) =>
+        set((state) => {
+          const existing = state.items.find((item) => item.productId === product.id);
+          if (existing) {
+            return {
+              items: state.items.map((item) =>
+                item.productId === product.id ? { ...item, quantity: item.quantity + 1 } : item,
+              ),
+            };
+          }
+          return {
+            items: [
+              ...state.items,
+              {
+                productId: product.id,
+                title: product.title,
+                price: product.price,
+                quantity: 1,
+              },
+            ],
+          };
+        }),
+
+      removeItem: (productId) =>
+        set((state) => ({
+          items: state.items.filter((item) => item.productId !== productId),
+        })),
+
+      updateQuantity: (productId, quantity) =>
+        set((state) => {
+          if (quantity <= 0) {
+            return {
+              items: state.items.filter((item) => item.productId !== productId),
+            };
+          }
+          return {
+            items: state.items.map((item) =>
+              item.productId === productId ? { ...item, quantity } : item,
+            ),
+          };
+        }),
+
+      clearCart: () => set({ items: [] }),
+    }),
+    {
+      name: 'mini-shop-cart',
+      storage: createJSONStorage(() => localStorage),
+    },
+  ),
+);
+
+export const selectCartItems = (state: CartState) => state.items;
+
+export const selectCartCount = (state: CartState) =>
+  state.items.reduce((sum, item) => sum + item.quantity, 0);
+
+export const selectCartTotalCents = (state: CartState) =>
+  state.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
