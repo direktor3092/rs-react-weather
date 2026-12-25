@@ -45,6 +45,35 @@ A pre-configured starter for **Task 3** of the RS School React course (AI era). 
   `pnpm format` then flags every file), commit your work and re-checkout once:
   `git rm --cached -r -q . && git reset --hard`.
 
+## Troubleshooting
+
+- **Node.js version.** The project requires Node 24 (see `.nvmrc`):
+
+  ```sh
+  nvm use 24
+  ```
+
+- **Broken global pnpm.** If `pnpm install` fails with `Cannot find module ...\pnpm\...\pnpm.cjs`, run without the broken global install:
+
+  ```sh
+  npx -y pnpm@12.4.1 install
+  ```
+
+- **Playwright browsers.** E2E tests need Chromium installed once before the first run:
+
+  ```sh
+  pnpm exec playwright install chromium
+  pnpm e2e
+  ```
+
+- **Installing from a zip (no `.git`).** Husky's `prepare` script may fail without a git repo:
+
+  ```sh
+  pnpm install --ignore-scripts
+  ```
+
+- **Port 4173 is busy.** `pnpm e2e` starts `pnpm preview` on 4173; if the port is occupied, stop the other process (e.g. another preview server) and re-run `pnpm e2e`.
+
 ## Quick start
 
 ```sh
