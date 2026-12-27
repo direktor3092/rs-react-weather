@@ -1,51 +1,129 @@
-* {
+/* Emerald Aurora — shared tokens and theme foundations */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 :root {
-  --bg: #f5f7fb;
-  --text: #1f2937;
-  --card-bg: #ffffff;
-  --card-border: #e5e7eb;
-  --muted: #6b7280;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
+  color-scheme: light;
+  --bg: #e8f0eb;
+  --text: #102b22;
+  --muted: #426355;
+  --card-bg: #f7fbf8;
+  --card-border: #b2c9bc;
+  --surface: #eef6f0;
+  --header-bg: #f4faf6e8;
+  --panel-bg: #f4faf6;
+  --accent: #086e49;
+  --accent-hover: #005b3a;
+  --accent-soft: #0d956426;
+  --button-start: #08744e;
+  --button-end: #005d3e;
+  --button-text: #ffffff;
+  --focus: #087b55;
+  --aurora-one: #4cbb8d45;
+  --aurora-two: #95dcc950;
+  --aurora-three: #a9bc7740;
+  --image-center: #f7fff9;
+  --image-edge: #c7dfd0;
+  --image-border: #a1c6af;
+  --placeholder: #326047;
+  --skeleton-base: #d6e7dc;
+  --skeleton-shine: #f6fbf7;
+  --shadow: #123c2021;
+  --glow: #08965f35;
+  --backdrop: #09261bc0;
+  --danger: #a32735;
+  --danger-bg: #fee9ea;
 }
 
 :root[data-theme='dark'] {
-  --bg: #111827;
-  --text: #f9fafb;
-  --card-bg: #1f2937;
-  --card-border: #374151;
-  --muted: #9ca3af;
-  --accent: #818cf8;
-  --accent-hover: #a5b4fc;
+  color-scheme: dark;
+  --bg: #051510;
+  --text: #effaf3;
+  --muted: #b1c9bb;
+  --card-bg: #0d241b;
+  --card-border: #416a58;
+  --surface: #102d22;
+  --header-bg: #071b14e8;
+  --panel-bg: #0a1f17;
+  --accent: #4ff3a8;
+  --accent-hover: #9affc3;
+  --accent-soft: #32ef9a24;
+  --button-start: #7cffa9;
+  --button-end: #20dc93;
+  --button-text: #05291a;
+  --focus: #a2ffcb;
+  --aurora-one: #007c4d85;
+  --aurora-two: #07966b55;
+  --aurora-three: #8eb14c24;
+  --image-center: #eaf8ee;
+  --image-edge: #91b9a4;
+  --image-border: #547e69;
+  --placeholder: #23543b;
+  --skeleton-base: #153b2b;
+  --skeleton-shine: #2c6148;
+  --shadow: #00000055;
+  --glow: #25e99c46;
+  --backdrop: #020b08d6;
+  --danger: #ffadb5;
+  --danger-bg: #471d27;
 }
 
-body[data-theme='dark'] {
-  --bg: #111827;
-  --text: #f9fafb;
-  --card-bg: #1f2937;
-  --card-border: #374151;
-  --muted: #9ca3af;
-  --accent: #818cf8;
-  --accent-hover: #a5b4fc;
+html {
+  min-width: 0;
+  scrollbar-color: var(--card-border) var(--bg);
 }
 
 body {
   margin: 0;
+  min-width: 0;
+  min-height: 100vh;
+  isolation: isolate;
   font-family:
+    'Segoe UI',
     system-ui,
     -apple-system,
-    'Segoe UI',
-    Roboto,
+    BlinkMacSystemFont,
     sans-serif;
   background: var(--bg);
   color: var(--text);
-  min-height: 100vh;
+  line-height: 1.55;
   transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+    background-color 0.35s ease,
+    color 0.35s ease;
+}
+
+/* A single decorative layer: animated gradients, no canvas or JavaScript. */
+body::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 10% 18%, var(--aurora-one), transparent 50%),
+    radial-gradient(ellipse at 94% 57%, var(--aurora-two), transparent 48%),
+    radial-gradient(ellipse at 45% 100%, var(--aurora-three), transparent 56%);
+  background-size:
+    150% 130%,
+    140% 150%,
+    130% 140%;
+  background-position:
+    0% 0%,
+    100% 80%,
+    50% 100%;
+  animation: aurora-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-drift {
+  to {
+    background-position:
+      65% 45%,
+      20% 20%,
+      85% 75%;
+  }
 }
 
 button,
@@ -55,7 +133,37 @@ textarea {
   font: inherit;
 }
 
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(button, a):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+a {
+  color: var(--accent);
+}
+
 img {
-  max-width: 100%;
   display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--button-start);
+  color: var(--button-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
