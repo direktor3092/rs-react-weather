@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { useCartStore, selectCartCount } from '../store/cartStore';
@@ -15,7 +15,6 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 export function Layout({ children }: LayoutProps) {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const cartCount = useCartStore(selectCartCount);
-  const cartButtonRef = useRef<HTMLButtonElement>(null);
 
   const closeCart = useCallback(() => setIsCartOpen(false), []);
 
@@ -33,7 +32,6 @@ export function Layout({ children }: LayoutProps) {
         </nav>
         <div className="app-header-actions">
           <button
-            ref={cartButtonRef}
             type="button"
             className="cart-button"
             onClick={() => setIsCartOpen((open) => !open)}
@@ -47,7 +45,7 @@ export function Layout({ children }: LayoutProps) {
 
       <main>{children}</main>
 
-      {isCartOpen && <CartFlyout onClose={closeCart} returnFocusTo={cartButtonRef} />}
+      {isCartOpen && <CartFlyout onClose={closeCart} />}
     </div>
   );
 }

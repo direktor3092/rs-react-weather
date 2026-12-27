@@ -103,3 +103,12 @@
 - **Decision & justification:** `merge` — единственная опция persist, которая вызывается при каждой гидратации (а не только при смене версии), поэтому именно там удобно валидировать. Zod выбран потому что уже есть в проекте (Task 2 ревью: «`as` без проверки → следующий шаг Zod»), схема читаемая, типы выводятся через `z.infer`. Ручная проверка (`Array.isArray(state.items)` и т.п.) была бы многословнее и хрупче.
 - **Concepts explained:** `persist` middleware Zustand (`merge`, `migrate`, `onRehydrateStorage`, `partialize`); `safeParse` vs `parse` (первый не бросает); `useCartStore.persist.rehydrate()` для тестов; разница между «битый JSON» (не парсится) и «валидный JSON, но не та структура» (нужна Zod-валидация).
 - **TODO:** Проверка деплоя, финализация PR.
+
+## 2026-12-27 — Упрощение управления корзиной
+
+- **Did:** Удалён focus trap, восстановлен `useEscapeKey`.
+- **Options considered:** Сохранить focus trap или вернуться к простому обработчику Escape.
+- **Decision & justification:** Убрал focus trap, поскольку он не требуется по ТЗ и создаёт риск штрафа за прямые DOM-операции. Сосредоточился на изучении управления состоянием.
+- **Concepts explained:** Разделение обязательных требований задания и дополнительных улучшений.
+- **Verification:** Lint, format и build пройдены. Unit: 52/52, E2E: 16/16. Coverage: 97.54% statements.
+- **TODO:** Финальная проверка деплоя и PR.
