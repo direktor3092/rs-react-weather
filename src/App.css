@@ -111,11 +111,15 @@
 }
 
 .product-card-hint-slot {
-  min-height: 1.2em;
+  min-height: 20px;
+  display: flex;
+  align-items: center;
 }
 
 .product-card-hint {
+  display: block;
   font-size: 12px;
+  line-height: 1.4;
   color: var(--muted);
 }
 
