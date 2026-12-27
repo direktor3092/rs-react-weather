@@ -40,7 +40,8 @@ describe('CartFlyout: close handlers', () => {
     const onClose = vi.fn();
     render(<CartFlyout onClose={onClose} />);
 
-    fireEvent.keyDown(window, { key: 'Escape' });
+    const panel = screen.getByRole('complementary', { name: /shopping cart/iu });
+    fireEvent.keyDown(panel, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

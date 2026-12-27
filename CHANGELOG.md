@@ -87,3 +87,11 @@
 - **Decision & justification:** Добавил `/about` — минимальный и осмысленный переход, не превращая Mini-shop в полноценный магазин. `/products` — явный URL для `NavLink`, чтобы активный пункт подсвечивался корректно (`/` не совпадает с `/products` как pathname). `vercel.json` rewrites — нужен для прямого захода/F5 на `/about` на Vercel; без него 404 от хостинга.
 - **Concepts explained:** разница между корзиной «в памяти стора» и её переносимостью между маршрутами (Zustand живёт вне React-дерева, поэтому навигация не теряет состояние); SPA fallback на Vercel; `NavLink` и активное состояние по pathname.
 - **TODO:** Focus trap в CartFlyout, Zod-валидация persisted cart.
+
+## 2026-12-27 — Focus trap и возврат фокуса в CartFlyout
+
+- **Did:** Добавлен `useFocusTrap` (initial focus на Close, Tab/Shift+Tab цикл внутри панели, Escape закрывает, при unmount возврат фокуса на триггер). `CartFlyout` с `panelRef` + `returnFocusTo`, при пустой корзине фокус на панели. Backdrop `tabIndex={-1}`. Удалён `useEscapeKey` — заменён хуком focus trap.
+- **Options considered:** `focus-trap-react` vs свой хук; `tabIndex=-1` на aside/backdrop; оставить/удалить `useEscapeKey`.
+- **Decision & justification:** Свой хук без внешних зависимостей — focus management небольшая задача, focus-trap-react тянет лишний пакет. `tabIndex=-1` на aside и backdrop — focus на контейнер работает, backdrop не попадает в Tab-порядок (клик мышью работает). `useEscapeKey` удалён — логика в `useFocusTrap`.
+- **Concepts explained:** focus trap (цикл Tab/Shift+Tab), return focus on unmount — стандартный a11y-паттерн модалок; `tabIndex=-1` vs `0`; focus management через `ref.current.focus()` — не «direct DOM manipulation» в смысле ТЗ (это не appendChild/setAttribute/innerHTML), а единственный React-идиоматичный способ управлять фокусом.
+- **TODO:** Zod-валидация persisted cart, deploy check, PR checks.
