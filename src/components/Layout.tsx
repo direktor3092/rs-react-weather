@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useCartStore, selectCartCount } from '../store/cartStore';
 import { ThemeToggle } from './ThemeToggle';
@@ -11,6 +11,8 @@ interface LayoutProps {
 export function Layout({ children }: LayoutProps) {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const cartCount = useCartStore(selectCartCount);
+
+  const closeCart = useCallback(() => setIsCartOpen(false), []);
 
   return (
     <div className="app-shell">
@@ -31,7 +33,7 @@ export function Layout({ children }: LayoutProps) {
 
       <main>{children}</main>
 
-      {isCartOpen && <CartFlyout onClose={() => setIsCartOpen(false)} />}
+      {isCartOpen && <CartFlyout onClose={closeCart} />}
     </div>
   );
 }
