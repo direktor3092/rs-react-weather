@@ -112,3 +112,11 @@
 - **Concepts explained:** Разделение обязательных требований задания и дополнительных улучшений.
 - **Verification:** Lint, format и build пройдены. Unit: 52/52, E2E: 16/16. Coverage: 97.54% statements.
 - **TODO:** Финальная проверка деплоя и PR.
+
+## 2026-12-27 — Obsidian Luxury
+
+- **Did:** Обновлена цветовая палитра, уменьшены отступы карточек, увеличено первое изображение и выделен итог корзины.
+- **Options considered:** Emerald Aurora, Obsidian Luxury, Monochrome Editorial.
+- **Decision & justification:** Выбран Obsidian Luxury, поскольку нейтральная графитовая палитра лучше подходит для каталога одежды, украшений и электроники.
+- **Concepts explained:** CSS-переменные, тематические палитры, визуальная иерархия.
+- **TODO:** Финальная проверка и деплой.

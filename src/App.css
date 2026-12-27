@@ -1,4 +1,4 @@
-/* Emerald Aurora — Mini-shop presentation, no changes to React components. */
+/* Obsidian Luxury — Mini-shop presentation, no changes to React components. */
 
 /* Layout and glass navigation */
 .app-shell {
@@ -256,7 +256,7 @@
   bottom: 8%;
   height: 11%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #08764755, transparent 72%);
+  background: radial-gradient(ellipse, var(--glow), transparent 72%);
   pointer-events: none;
 }
 
@@ -291,21 +291,22 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  gap: 10px;
-  padding: 14px 8px 6px;
+  gap: 6px;
+  padding: 12px 8px 4px;
 }
 
 .product-card-title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  min-height: 4.2em;
+  line-clamp: 3;
+  min-height: 3.9em;
   margin: 0;
   overflow: hidden;
   overflow-wrap: anywhere;
   color: var(--text);
   font-size: 15px;
-  line-height: 1.4;
+  line-height: 1.3;
   font-weight: 650;
   letter-spacing: -0.012em;
 }
@@ -381,7 +382,7 @@
 .product-card-hint-slot {
   display: flex;
   align-items: center;
-  min-height: 22px;
+  min-height: 20px;
 }
 
 .product-card-hint {
@@ -434,7 +435,11 @@
 
   .product-grid:has(> li:nth-child(3)) > li:first-child .product-card-title {
     font-size: 19px;
-    min-height: 3.32em;
+    min-height: 3.08em;
+  }
+
+  .product-grid:has(> li:nth-child(3)) > li:first-child .product-card-avatar {
+    padding: 5px;
   }
 
   /* A remaining single tile becomes a wide, horizontal feature instead of a lonely card. */
@@ -687,13 +692,15 @@
 
 .cart-flyout-footer {
   margin-top: auto;
-  padding-top: 16px;
-  border-top: 1px solid var(--card-border);
+  padding: 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface));
 }
 
 .cart-flyout-total strong {
   color: var(--accent);
-  font-size: 22px;
+  font-size: 25px;
   font-variant-numeric: tabular-nums;
 }
 
