@@ -63,3 +63,11 @@
 - **Decision & justification:** Разбил. `CartFlyout` делал 6 вещей (aside, header, empty state, список, строка товара, footer) — это god component (SRP violation) и превышало лимит `max-lines-per-function` (50 строк). `CartItemRow` и `CartFooter` — тупые презентационные компоненты, получают props и легко тестируются отдельно.
 - **Concepts explained:** SRP; разница smart/dumb компонентов; `max-lines-per-function` в Oxlint как механический сигнал о проблеме; почему `Layout` тоже надо держать тонким.
 - **TODO:** Unit-тесты для CartFlyout/CartItemRow/CartFooter, E2E, деплой.
+
+## 2026-12-27 — Закрытие CartFlyout по Esc и клику вне зоны
+
+- **Did:** Добавлен хук `useEscapeKey`, backdrop-кнопка и обработчики закрытия flyout по Esc и клику вне зоны. `CartFlyout` разбит на `CartBackdrop`, `CartFlyoutHeader` и основную часть; `onClose` в `Layout` обёрнут в `useCallback`.
+- **Options considered:** обрабатывать Esc прямо в `CartFlyout` через `useEffect` vs вынести хук `useEscapeKey`; backdrop-кнопка vs div с onClick; `useCallback` для `onClose` vs передавать нестабильную функцию.
+- **Decision & justification:** Вынес `useEscapeKey` — переиспользуемо (пригодится для модалок); backdrop сделал `<button>` с `aria-label="Close cart"` — доступно и не требует `role="button"` на div; `onClose` через `useCallback`, чтобы `useEffect` в `useEscapeKey` не пересоздавался на каждом рендере `Layout`.
+- **Concepts explained:** обработка клавиатурных событий в `useEffect` + cleanup; `aria-label` на декоративном backdrop (a11y без нарушения семантики); `useCallback` и почему важно для стабильности deps; порядок `z-index` для слоёв.
+- **TODO:** Retry через хук в `useProducts` (заменить `window.location.reload()`); unit/E2E тесты; деплой.
