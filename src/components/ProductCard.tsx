@@ -60,7 +60,11 @@ export function ProductCard({ product }: ProductCardProps) {
         >
           Add to cart
         </button>
-        {quantityInCart > 0 && <span className="product-card-hint">In cart: {quantityInCart}</span>}
+        <div className="product-card-hint-slot">
+          {quantityInCart > 0 && (
+            <span className="product-card-hint">In cart: {quantityInCart}</span>
+          )}
+        </div>
       </div>
     </article>
   );

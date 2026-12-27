@@ -110,8 +110,11 @@
   background: var(--accent-hover);
 }
 
-.product-card-hint {
+.product-card-hint-slot {
   min-height: 1.2em;
+}
+
+.product-card-hint {
   font-size: 12px;
   color: var(--muted);
 }
