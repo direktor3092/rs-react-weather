@@ -18,12 +18,12 @@ function ProductsSkeleton() {
   );
 }
 
-function ProductsError({ message }: { message: string }) {
+function ProductsError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <section className="products-page">
       <h1>Products</h1>
       <p className="error-message">{message}</p>
-      <button type="button" className="retry-btn" onClick={() => window.location.reload()}>
+      <button type="button" className="retry-btn" onClick={onRetry}>
         Try again
       </button>
     </section>
@@ -40,11 +40,11 @@ function ProductsEmpty() {
 }
 
 export function ProductsPage() {
-  const { isLoading, error } = useProducts();
+  const { isLoading, error, retry } = useProducts();
   const products = useProductsStore(selectProducts);
 
   if (isLoading) return <ProductsSkeleton />;
-  if (error) return <ProductsError message={error} />;
+  if (error) return <ProductsError message={error} onRetry={retry} />;
   if (products.length === 0) return <ProductsEmpty />;
 
   return (
