@@ -1,16 +1,42 @@
 import { useState } from 'react';
 import type { Product } from '../types/shop';
-import { useCartStore, selectCartCount } from '../store/cartStore';
+import { useCartStore } from '../store/cartStore';
 import { formatPrice } from '../utils/formatPrice';
 
 interface ProductCardProps {
   product: Product;
 }
 
+function ProductImage({ src, alt }: { src: string; alt: string }) {
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
+
+  return (
+    <div className="product-card-image">
+      {status === 'loading' && <div className="product-card-skeleton" aria-hidden="true" />}
+      {status !== 'error' && (
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          className={`product-card-avatar${status === 'loaded' ? ' is-loaded' : ''}`}
+          onLoad={() => setStatus('loaded')}
+          onError={() => setStatus('error')}
+        />
+      )}
+      {status === 'error' && (
+        <div className="product-card-placeholder" aria-label={alt}>
+          {alt.charAt(0).toUpperCase()}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ProductCard({ product }: ProductCardProps) {
-  const [imageStatus, setImageStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
   const addItem = useCartStore((state) => state.addItem);
-  const cartCount = useCartStore(selectCartCount);
+  const quantityInCart = useCartStore(
+    (state) => state.items.find((item) => item.productId === product.id)?.quantity ?? 0,
+  );
 
   const handleAdd = () => {
     addItem({
@@ -22,25 +48,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <article className="product-card">
-      <div className="product-card-image">
-        {imageStatus === 'loading' && <div className="product-card-skeleton" aria-hidden="true" />}
-        {imageStatus !== 'error' && (
-          <img
-            src={product.image}
-            alt={product.title}
-            loading="lazy"
-            className={`product-card-avatar${imageStatus === 'loaded' ? ' is-loaded' : ''}`}
-            onLoad={() => setImageStatus('loaded')}
-            onError={() => setImageStatus('error')}
-          />
-        )}
-        {imageStatus === 'error' && (
-          <div className="product-card-placeholder" aria-label={product.title}>
-            {product.title.charAt(0).toUpperCase()}
-          </div>
-        )}
-      </div>
-
+      <ProductImage src={product.image} alt={product.title} />
       <div className="product-card-body">
         <h3 className="product-card-title">{product.title}</h3>
         <p className="product-card-price">{formatPrice(Math.round(product.price * 100))}</p>
@@ -52,7 +60,7 @@ export function ProductCard({ product }: ProductCardProps) {
         >
           Add to cart
         </button>
-        {cartCount > 0 && <span className="product-card-hint">Cart: {cartCount}</span>}
+        {quantityInCart > 0 && <span className="product-card-hint">In cart: {quantityInCart}</span>}
       </div>
     </article>
   );
