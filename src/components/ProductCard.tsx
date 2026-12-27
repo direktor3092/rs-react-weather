@@ -43,6 +43,7 @@ export function ProductCard({ product }: ProductCardProps) {
       id: product.id,
       title: product.title,
       price: Math.round(product.price * 100),
+      image: product.image,
     });
   };
 

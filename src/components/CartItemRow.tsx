@@ -1,5 +1,6 @@
 import type { CartItem } from '../types/shop';
 import { formatPrice } from '../utils/formatPrice';
+import { useState } from 'react';
 
 interface CartItemRowProps {
   item: CartItem;
@@ -7,10 +8,25 @@ interface CartItemRowProps {
   onRemove: (productId: number) => void;
 }
 
+function CartItemThumbnail({ image }: { image?: string }) {
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+
+  return (
+    <div className="cart-item-thumbnail">
+      {image && failedImage !== image ? (
+        <img src={image} alt="" onError={() => setFailedImage(image)} />
+      ) : (
+        <span className="shopping-bag-icon" aria-hidden="true" />
+      )}
+    </div>
+  );
+}
+
 export function CartItemRow({ item, onUpdateQuantity, onRemove }: CartItemRowProps) {
   return (
     <li className="cart-flyout-item">
       <div className="cart-flyout-item-info">
+        <CartItemThumbnail image={item.image} />
         <span className="cart-flyout-item-title">{item.title}</span>
         <span className="cart-flyout-item-price">
           <span className="cart-price-label">Unit price</span>

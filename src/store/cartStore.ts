@@ -3,12 +3,46 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { PersistedCartSchema } from '../types/shop';
 import type { CartItem } from '../types/shop';
 
+interface CartProduct {
+  id: number;
+  title: string;
+  price: number;
+  image?: string;
+}
+
 interface CartState {
   items: CartItem[];
-  addItem: (product: { id: number; title: string; price: number }) => void;
+  addItem: (product: CartProduct) => void;
   removeItem: (productId: number) => void;
   updateQuantity: (productId: number, quantity: number) => void;
   clearCart: () => void;
+}
+
+function addProductToItems(items: CartItem[], product: CartProduct): CartItem[] {
+  const existing = items.find((item) => item.productId === product.id);
+
+  if (existing) {
+    return items.map((item) =>
+      item.productId === product.id
+        ? {
+            ...item,
+            quantity: item.quantity + 1,
+            image: item.image ?? product.image,
+          }
+        : item,
+    );
+  }
+
+  return [
+    ...items,
+    {
+      productId: product.id,
+      title: product.title,
+      price: product.price,
+      quantity: 1,
+      image: product.image,
+    },
+  ];
 }
 
 export const useCartStore = create<CartState>()(
@@ -17,27 +51,9 @@ export const useCartStore = create<CartState>()(
       items: [],
 
       addItem: (product) =>
-        set((state) => {
-          const existing = state.items.find((item) => item.productId === product.id);
-          if (existing) {
-            return {
-              items: state.items.map((item) =>
-                item.productId === product.id ? { ...item, quantity: item.quantity + 1 } : item,
-              ),
-            };
-          }
-          return {
-            items: [
-              ...state.items,
-              {
-                productId: product.id,
-                title: product.title,
-                price: product.price,
-                quantity: 1,
-              },
-            ],
-          };
-        }),
+        set((state) => ({
+          items: addProductToItems(state.items, product),
+        })),
 
       removeItem: (productId) =>
         set((state) => ({

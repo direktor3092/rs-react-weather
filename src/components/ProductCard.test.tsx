@@ -31,6 +31,7 @@ describe('ProductCard: cart', () => {
       title: 'Test Backpack',
       price: 10995,
       quantity: 1,
+      image: product.image,
     });
   });
 

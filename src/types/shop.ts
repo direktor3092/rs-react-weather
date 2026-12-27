@@ -18,6 +18,7 @@ export const CartItemSchema = z.object({
   title: z.string(),
   price: z.number(),
   quantity: z.number().int().min(1),
+  image: z.string().optional(),
 });
 
 export const PersistedCartSchema = z.object({

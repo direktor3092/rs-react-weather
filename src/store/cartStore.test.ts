@@ -182,4 +182,19 @@ describe('cartStore: persist rehydrate', () => {
     expect(useCartStore.getState().items).toHaveLength(1);
     expect(useCartStore.getState().items[0].quantity).toBe(2);
   });
+  it('restores product image after cart rehydration', async () => {
+    const image = 'https://example.com/product.png';
+
+    useCartStore.getState().addItem({ ...productA, image });
+
+    const savedCart = window.localStorage.getItem('mini-shop-cart');
+    expect(savedCart).not.toBeNull();
+
+    useCartStore.setState({ items: [] });
+    window.localStorage.setItem('mini-shop-cart', savedCart ?? '');
+
+    await useCartStore.persist.rehydrate();
+
+    expect(useCartStore.getState().items[0].image).toBe(image);
+  });
 });

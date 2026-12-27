@@ -30,4 +30,16 @@ describe('CartItemRow', () => {
     fireEvent.click(screen.getByRole('button', { name: /remove alpha from cart/iu }));
     expect(onRemove).toHaveBeenCalledWith(42);
   });
+  it('renders product image and handles loading error', () => {
+    const image = 'https://example.com/product.png';
+
+    render(<CartItemRow item={{ ...item, image }} onUpdateQuantity={vi.fn()} onRemove={vi.fn()} />);
+
+    const thumbnail = screen.getByAltText('');
+    expect(thumbnail).toHaveAttribute('src', image);
+
+    fireEvent.error(thumbnail);
+
+    expect(screen.queryByAltText('')).not.toBeInTheDocument();
+  });
 });
