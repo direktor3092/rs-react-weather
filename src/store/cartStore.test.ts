@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { PersistedCartSchema } from '../types/shop';
 import { useCartStore, selectCartCount, selectCartTotalCents } from './cartStore';
 
 const productA = { id: 1, title: 'Alpha', price: 1000 };
@@ -103,11 +104,12 @@ describe('cartStore: selectors', () => {
     useCartStore.getState().addItem(productB);
 
     const state = useCartStore.getState();
+    // 1000*2 + 2500*1 = 4500
     expect(selectCartTotalCents(state)).toBe(4500);
   });
 });
 
-describe('cartStore: persist', () => {
+describe('cartStore: persist writes to storage', () => {
   it('writes items to localStorage under mini-shop-cart', () => {
     useCartStore.getState().addItem(productA);
 
@@ -118,5 +120,66 @@ describe('cartStore: persist', () => {
       state?: { items?: unknown[] };
     };
     expect(parsed.state?.items).toHaveLength(1);
+  });
+});
+
+describe('PersistedCartSchema', () => {
+  it('accepts valid persisted cart', () => {
+    const result = PersistedCartSchema.safeParse({
+      items: [{ productId: 1, title: 'A', price: 100, quantity: 1 }],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects items: null', () => {
+    const result = PersistedCartSchema.safeParse({ items: null });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects item without quantity', () => {
+    const result = PersistedCartSchema.safeParse({
+      items: [{ productId: 1, title: 'A', price: 100 }],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects item with quantity 0', () => {
+    const result = PersistedCartSchema.safeParse({
+      items: [{ productId: 1, title: 'A', price: 100, quantity: 0 }],
+    });
+    expect(result.success).toBe(false);
+  });
+});
+
+describe('cartStore: persist rehydrate', () => {
+  it('falls back to empty cart on invalid persisted state', async () => {
+    useCartStore.setState({ items: [] });
+    window.localStorage.setItem(
+      'mini-shop-cart',
+      JSON.stringify({ state: { items: null }, version: 0 }),
+    );
+
+    await useCartStore.persist.rehydrate();
+
+    expect(useCartStore.getState().items).toEqual([]);
+    expect(selectCartCount(useCartStore.getState())).toBe(0);
+  });
+
+  it('restores valid persisted cart', async () => {
+    useCartStore.setState({ items: [] });
+    window.localStorage.setItem(
+      'mini-shop-cart',
+      JSON.stringify({
+        state: {
+          items: [{ productId: 1, title: 'A', price: 100, quantity: 2 }],
+        },
+        version: 0,
+      }),
+    );
+
+    await useCartStore.persist.rehydrate();
+
+    expect(useCartStore.getState().items).toHaveLength(1);
+    expect(useCartStore.getState().items[0].quantity).toBe(2);
   });
 });

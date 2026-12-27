@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { PersistedCartSchema } from '../types/shop';
 import type { CartItem } from '../types/shop';
 
 interface CartState {
@@ -62,6 +63,10 @@ export const useCartStore = create<CartState>()(
     {
       name: 'mini-shop-cart',
       storage: createJSONStorage(() => localStorage),
+      merge: (persistedState, currentState) => {
+        const parsed = PersistedCartSchema.safeParse(persistedState);
+        return parsed.success ? { ...currentState, items: parsed.data.items } : currentState;
+      },
     },
   ),
 );
