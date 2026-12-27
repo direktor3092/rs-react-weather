@@ -95,3 +95,11 @@
 - **Decision & justification:** Свой хук без внешних зависимостей — focus management небольшая задача, focus-trap-react тянет лишний пакет. `tabIndex=-1` на aside и backdrop — focus на контейнер работает, backdrop не попадает в Tab-порядок (клик мышью работает). `useEscapeKey` удалён — логика в `useFocusTrap`.
 - **Concepts explained:** focus trap (цикл Tab/Shift+Tab), return focus on unmount — стандартный a11y-паттерн модалок; `tabIndex=-1` vs `0`; focus management через `ref.current.focus()` — не «direct DOM manipulation» в смысле ТЗ (это не appendChild/setAttribute/innerHTML), а единственный React-идиоматичный способ управлять фокусом.
 - **TODO:** Zod-валидация persisted cart, deploy check, PR checks.
+
+## 2026-12-27 — Zod-валидация persisted cart (защита от битого localStorage)
+
+- **Did:** `CartItem` выведен из `CartItemSchema` (Zod), добавлена `PersistedCartSchema`; в `persist` опции `merge` добавлена валидация persisted state. Битый `localStorage` (`items: null`, item без `quantity`, невалидный JSON) → стор стартует с пустой корзиной, приложение не падает. Тесты: `PersistedCartSchema.safeParse` (валидный / `items: null` / item без `quantity`) + интеграционный через `useCartStore.persist.rehydrate()`.
+- **Options considered:** `migrate` vs `merge` в `persist`; `onRehydrateStorage` vs `merge`; Zod vs ручная проверка.
+- **Decision & justification:** `merge` — единственная опция persist, которая вызывается при каждой гидратации (а не только при смене версии), поэтому именно там удобно валидировать. Zod выбран потому что уже есть в проекте (Task 2 ревью: «`as` без проверки → следующий шаг Zod»), схема читаемая, типы выводятся через `z.infer`. Ручная проверка (`Array.isArray(state.items)` и т.п.) была бы многословнее и хрупче.
+- **Concepts explained:** `persist` middleware Zustand (`merge`, `migrate`, `onRehydrateStorage`, `partialize`); `safeParse` vs `parse` (первый не бросает); `useCartStore.persist.rehydrate()` для тестов; разница между «битый JSON» (не парсится) и «валидный JSON, но не та структура» (нужна Zod-валидация).
+- **TODO:** Проверка деплоя, финализация PR.
