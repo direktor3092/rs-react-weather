@@ -1,0 +1,169 @@
+/* Obsidian Luxury — shared tokens and theme foundations */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #f2f0ed;
+  --text: #211e1b;
+  --muted: #625b50;
+  --card-bg: #fdfcf9;
+  --card-border: #d0c8bd;
+  --surface: #f3efe9;
+  --header-bg: #faf8f4e8;
+  --panel-bg: #faf8f4;
+  --accent: #795b2d;
+  --accent-hover: #60451e;
+  --accent-soft: #b99a622a;
+  --button-start: #37312a;
+  --button-end: #201c18;
+  --button-text: #ffffff;
+  --focus: #85632f;
+  --aurora-one: #d2bd954a;
+  --aurora-two: #bdb5aa42;
+  --aurora-three: #e3d1b85c;
+  --image-center: #fffdfa;
+  --image-edge: #e1ddd6;
+  --image-border: #d3cbc0;
+  --placeholder: #786951;
+  --skeleton-base: #e6e1da;
+  --skeleton-shine: #f9f7f3;
+  --shadow: #2a211b18;
+  --glow: #a5834d35;
+  --backdrop: #211c17a6;
+  --danger: #a32735;
+  --danger-bg: #fee9ea;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0c0c0e;
+  --text: #f5f3ef;
+  --muted: #c0b9ae;
+  --card-bg: #1b1b1f;
+  --card-border: #57514a;
+  --surface: #252328;
+  --header-bg: #17171be8;
+  --panel-bg: #18171a;
+  --accent: #d4b989;
+  --accent-hover: #f0d6a5;
+  --accent-soft: #d4b98924;
+  --button-start: #e9d4ad;
+  --button-end: #c1a16c;
+  --button-text: #211a10;
+  --focus: #f0d6a5;
+  --aurora-one: #65533860;
+  --aurora-two: #42434d65;
+  --aurora-three: #947b5028;
+  --image-center: #e4e1dc;
+  --image-edge: #adaba9;
+  --image-border: #77716b;
+  --placeholder: #514638;
+  --skeleton-base: #333136;
+  --skeleton-shine: #4d4944;
+  --shadow: #00000065;
+  --glow: #d4b98935;
+  --backdrop: #08080ad0;
+  --danger: #ffadb5;
+  --danger-bg: #471d27;
+}
+
+html {
+  min-width: 0;
+  scrollbar-color: var(--card-border) var(--bg);
+}
+
+body {
+  margin: 0;
+  min-width: 0;
+  min-height: 100vh;
+  isolation: isolate;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease;
+}
+
+/* A single decorative layer: animated gradients, no canvas or JavaScript. */
+body::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 10% 18%, var(--aurora-one), transparent 50%),
+    radial-gradient(ellipse at 94% 57%, var(--aurora-two), transparent 48%),
+    radial-gradient(ellipse at 45% 100%, var(--aurora-three), transparent 56%);
+  background-size:
+    150% 130%,
+    140% 150%,
+    130% 140%;
+  background-position:
+    0% 0%,
+    100% 80%,
+    50% 100%;
+  animation: aurora-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-drift {
+  to {
+    background-position:
+      65% 45%,
+      20% 20%,
+      85% 75%;
+  }
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(button, a):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+a {
+  color: var(--accent);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--button-start);
+  color: var(--button-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
