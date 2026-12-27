@@ -47,3 +47,19 @@
   - Учли минус варианта A: `useProducts` должен вызываться один раз (в `ProductsPage`); если его вызовут два компонента — два запроса. Пока у нас один потребитель; если понадобится больше — поднимем вызов выше по дереву или перейдём к варианту B.
 - **Concepts explained:** Zustand-стор как «тупое хранилище» (данные + setters); `AbortController` в `useEffect` (cleanup отменяет запрос при unmount и при смене зависимостей); разница между «состоянием данных» (долгоживущее, в сторе) и «UI-состоянием запроса» (локальное, умирает вместе с компонентом); почему `isLoading` не обязательно жить в сторе, если его использует только один компонент.
 - **TODO:** `productsStore.ts`, `useProducts.ts`, `ProductCard`, `ProductsPage` со скелетонами, `CartFlyout`, `ThemeContext`, тесты, E2E, деплой.
+
+## 2026-12-27 — UI-состояние flyout и Layout
+
+- **Did:** Зафиксировано, где живёт состояние «открыт/закрыт CartFlyout».
+- **Options considered:** локальный `useState` в `Layout` vs флаг в Zustand-сторе (cartStore или отдельный uiStore).
+- **Decision & justification:** Выбран локальный `useState` в `Layout`. Это **UI-состояние одного компонента** (Layout — единственный владелец кнопки «Cart (N)» и рендерит flyout), не глобальное; ни карточка товара, ни ThemeToggle, ни ProductsPage его не читают. Стор для этого — оверинжиниринг (YAGNI/KISS). Если в будущем flyout понадобится открывать из нескольких мест (например, после «Add to cart» сразу показывать) — тогда можно поднять в стор.
+- **Concepts explained:** разница между глобальным клиентским состоянием (cart — нужен многим, меняется часто) и локальным UI-состоянием компонента (открыт ли flyout); почему не всё подряд кладут в стор.
+- **TODO:** CartFlyout, unit-тесты, E2E, деплой.
+
+## 2026-12-27 — Декомпозиция CartFlyout
+
+- **Did:** `CartFlyout` разбит на `CartFlyout` (оболочка и композиция), `CartItemRow` (позиция с `−`/`+`/`Remove`) и `CartFooter` (итог и `Clear cart`).
+- **Options considered:** оставить `CartFlyout` одним компонентом (69 строк) vs разбить по ответственностям.
+- **Decision & justification:** Разбил. `CartFlyout` делал 6 вещей (aside, header, empty state, список, строка товара, footer) — это god component (SRP violation) и превышало лимит `max-lines-per-function` (50 строк). `CartItemRow` и `CartFooter` — тупые презентационные компоненты, получают props и легко тестируются отдельно.
+- **Concepts explained:** SRP; разница smart/dumb компонентов; `max-lines-per-function` в Oxlint как механический сигнал о проблеме; почему `Layout` тоже надо держать тонким.
+- **TODO:** Unit-тесты для CartFlyout/CartItemRow/CartFooter, E2E, деплой.

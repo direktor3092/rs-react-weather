@@ -2,7 +2,7 @@ import './App.css';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { ProductsPage } from './pages/ProductsPage';
 import { ThemeProvider } from './context/ThemeContext';
-import { ThemeToggle } from './components/ThemeToggle';
+import { Layout } from './components/Layout';
 
 export function AppRoutes() {
   return (
@@ -17,13 +17,9 @@ export function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
-        <div className="app-shell">
-          <header className="app-header">
-            <h1>Mini-shop</h1>
-            <ThemeToggle />
-          </header>
+        <Layout>
           <AppRoutes />
-        </div>
+        </Layout>
       </BrowserRouter>
     </ThemeProvider>
   );
