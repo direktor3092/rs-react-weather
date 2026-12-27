@@ -13,9 +13,15 @@ export const ProductsSchema = z.array(ProductSchema);
 
 export type Product = z.infer<typeof ProductSchema>;
 
-export interface CartItem {
-  productId: number;
-  title: string;
-  price: number;
-  quantity: number;
-}
+export const CartItemSchema = z.object({
+  productId: z.number(),
+  title: z.string(),
+  price: z.number(),
+  quantity: z.number().int().min(1),
+});
+
+export const PersistedCartSchema = z.object({
+  items: z.array(CartItemSchema),
+});
+
+export type CartItem = z.infer<typeof CartItemSchema>;
