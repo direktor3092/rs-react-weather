@@ -1,9 +1,27 @@
 import { useCartStore, selectCartTotalCents } from '../store/cartStore';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import { CartItemRow } from './CartItemRow';
 import { CartFooter } from './CartFooter';
 
 interface CartFlyoutProps {
   onClose: () => void;
+}
+
+function CartBackdrop({ onClose }: { onClose: () => void }) {
+  return (
+    <button type="button" className="cart-backdrop" aria-label="Close cart" onClick={onClose} />
+  );
+}
+
+function CartFlyoutHeader({ onClose }: { onClose: () => void }) {
+  return (
+    <header className="cart-flyout-header">
+      <h2>Cart</h2>
+      <button type="button" className="cart-flyout-close" onClick={onClose}>
+        Close
+      </button>
+    </header>
+  );
 }
 
 export function CartFlyout({ onClose }: CartFlyoutProps) {
@@ -13,32 +31,31 @@ export function CartFlyout({ onClose }: CartFlyoutProps) {
   const clearCart = useCartStore((state) => state.clearCart);
   const totalCents = useCartStore(selectCartTotalCents);
 
-  return (
-    <aside className="cart-flyout" aria-label="Shopping cart">
-      <header className="cart-flyout-header">
-        <h2>Cart</h2>
-        <button type="button" className="cart-flyout-close" onClick={onClose}>
-          Close
-        </button>
-      </header>
+  useEscapeKey(onClose);
 
-      {items.length === 0 ? (
-        <p className="cart-flyout-empty">Your cart is empty.</p>
-      ) : (
-        <>
-          <ul className="cart-flyout-list">
-            {items.map((item) => (
-              <CartItemRow
-                key={item.productId}
-                item={item}
-                onUpdateQuantity={updateQuantity}
-                onRemove={removeItem}
-              />
-            ))}
-          </ul>
-          <CartFooter totalCents={totalCents} onClear={clearCart} />
-        </>
-      )}
-    </aside>
+  return (
+    <>
+      <CartBackdrop onClose={onClose} />
+      <aside className="cart-flyout" aria-label="Shopping cart">
+        <CartFlyoutHeader onClose={onClose} />
+        {items.length === 0 ? (
+          <p className="cart-flyout-empty">Your cart is empty.</p>
+        ) : (
+          <>
+            <ul className="cart-flyout-list">
+              {items.map((item) => (
+                <CartItemRow
+                  key={item.productId}
+                  item={item}
+                  onUpdateQuantity={updateQuantity}
+                  onRemove={removeItem}
+                />
+              ))}
+            </ul>
+            <CartFooter totalCents={totalCents} onClear={clearCart} />
+          </>
+        )}
+      </aside>
+    </>
   );
 }
