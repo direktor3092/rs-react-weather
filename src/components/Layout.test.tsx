@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Layout } from './Layout';
 import { ThemeProvider } from '../context/ThemeContext';
@@ -12,11 +13,13 @@ beforeEach(() => {
 
 function renderLayout() {
   return render(
-    <ThemeProvider>
-      <Layout>
-        <div>page content</div>
-      </Layout>
-    </ThemeProvider>,
+    <MemoryRouter>
+      <ThemeProvider>
+        <Layout>
+          <div>page content</div>
+        </Layout>
+      </ThemeProvider>
+    </MemoryRouter>,
   );
 }
 

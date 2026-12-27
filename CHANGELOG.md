@@ -79,3 +79,11 @@
 - **Decision & justification:** Выбрал императивный `load()` + `controllerRef`. Причина: `retryCount` в deps Oxlint считает лишней зависимостью (не используется в теле эффекта); `load()` решает ту же задачу без лишнего стейта и без костылей. `reload()` не подходит — теряет состояние приложения (корзина, тема). В Task 4 для серверных данных будем использовать TanStack Query с его `refetch` — там это из коробки.
 - **Concepts explained:** императивный вызов загрузки через `useCallback` + `AbortController` в `ref`; отмена предыдущего запроса при повторном; почему `setState` в обработчике события (retry) допустим, а в `useEffect` — нет; стабильность `setProducts` из Zustand и deps `useEffect`.
 - **TODO:** Unit-тесты (в том числе retry), E2E, деплой, PR.
+
+## 2026-12-27 — Навигация между страницами (закрытие замечания ревью)
+
+- **Did:** Добавлена страница `/about`, меню с `NavLink` в шапке, редирект `/` → `/products`, `vercel.json` с SPA fallback. Добавлен E2E-тест «корзина сохраняется при навигации between pages».
+- **Options considered:** одна страница vs две страницы; `/about` vs `/cart`; редирект `/` → `/products` vs рендер `ProductsPage` прямо на `/`.
+- **Decision & justification:** Добавил `/about` — минимальный и осмысленный переход, не превращая Mini-shop в полноценный магазин. `/products` — явный URL для `NavLink`, чтобы активный пункт подсвечивался корректно (`/` не совпадает с `/products` как pathname). `vercel.json` rewrites — нужен для прямого захода/F5 на `/about` на Vercel; без него 404 от хостинга.
+- **Concepts explained:** разница между корзиной «в памяти стора» и её переносимостью между маршрутами (Zustand живёт вне React-дерева, поэтому навигация не теряет состояние); SPA fallback на Vercel; `NavLink` и активное состояние по pathname.
+- **TODO:** Focus trap в CartFlyout, Zod-валидация persisted cart.

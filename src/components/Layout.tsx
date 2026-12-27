@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import type { ReactNode } from 'react';
+import { NavLink } from 'react-router';
 import { useCartStore, selectCartCount } from '../store/cartStore';
 import { ThemeToggle } from './ThemeToggle';
 import { CartFlyout } from './CartFlyout';
@@ -7,6 +8,9 @@ import { CartFlyout } from './CartFlyout';
 interface LayoutProps {
   children: ReactNode;
 }
+
+const navClass = ({ isActive }: { isActive: boolean }) =>
+  isActive ? 'nav-link active' : 'nav-link';
 
 export function Layout({ children }: LayoutProps) {
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -18,6 +22,14 @@ export function Layout({ children }: LayoutProps) {
     <div className="app-shell">
       <header className="app-header">
         <h1>Mini-shop</h1>
+        <nav className="app-nav" aria-label="Main navigation">
+          <NavLink to="/products" className={navClass}>
+            Products
+          </NavLink>
+          <NavLink to="/about" className={navClass}>
+            About
+          </NavLink>
+        </nav>
         <div className="app-header-actions">
           <button
             type="button"
