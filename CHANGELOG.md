@@ -71,3 +71,11 @@
 - **Decision & justification:** Вынес `useEscapeKey` — переиспользуемо (пригодится для модалок); backdrop сделал `<button>` с `aria-label="Close cart"` — доступно и не требует `role="button"` на div; `onClose` через `useCallback`, чтобы `useEffect` в `useEscapeKey` не пересоздавался на каждом рендере `Layout`.
 - **Concepts explained:** обработка клавиатурных событий в `useEffect` + cleanup; `aria-label` на декоративном backdrop (a11y без нарушения семантики); `useCallback` и почему важно для стабильности deps; порядок `z-index` для слоёв.
 - **TODO:** Retry через хук в `useProducts` (заменить `window.location.reload()`); unit/E2E тесты; деплой.
+
+## 2026-12-27 — Retry через хук в useProducts (закрытие замечания из Task 2)
+
+- **Did:** Заменён `window.location.reload()` в `ProductsError` на настоящий retry: в `useProducts` появилась функция `load()` (через `useCallback`) и `retry()`. `load` отменяет предыдущий запрос через `controllerRef` и запускает новый; `retry` сбрасывает `isLoading`/`error` и вызывает `load`.
+- **Options considered:** `retryCount` в зависимостях `useEffect` vs императивный `load()` + `controllerRef`; `window.location.reload()` vs перезапуск только запроса.
+- **Decision & justification:** Выбрал императивный `load()` + `controllerRef`. Причина: `retryCount` в deps Oxlint считает лишней зависимостью (не используется в теле эффекта); `load()` решает ту же задачу без лишнего стейта и без костылей. `reload()` не подходит — теряет состояние приложения (корзина, тема). В Task 4 для серверных данных будем использовать TanStack Query с его `refetch` — там это из коробки.
+- **Concepts explained:** императивный вызов загрузки через `useCallback` + `AbortController` в `ref`; отмена предыдущего запроса при повторном; почему `setState` в обработчике события (retry) допустим, а в `useEffect` — нет; стабильность `setProducts` из Zustand и deps `useEffect`.
+- **TODO:** Unit-тесты (в том числе retry), E2E, деплой, PR.
