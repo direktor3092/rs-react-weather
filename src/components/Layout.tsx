@@ -36,8 +36,11 @@ export function Layout({ children }: LayoutProps) {
             className="cart-button"
             onClick={() => setIsCartOpen((open) => !open)}
             aria-expanded={isCartOpen}
+            aria-label={`Cart (${cartCount})`}
           >
-            Cart ({cartCount})
+            <span className="shopping-bag-icon" aria-hidden="true" />
+            <span className="cart-button-label">Cart</span>
+            <span className="cart-count">{cartCount}</span>
           </button>
           <ThemeToggle />
         </div>

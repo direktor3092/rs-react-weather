@@ -12,7 +12,10 @@ export function CartItemRow({ item, onUpdateQuantity, onRemove }: CartItemRowPro
     <li className="cart-flyout-item">
       <div className="cart-flyout-item-info">
         <span className="cart-flyout-item-title">{item.title}</span>
-        <span className="cart-flyout-item-price">{formatPrice(item.price)}</span>
+        <span className="cart-flyout-item-price">
+          <span className="cart-price-label">Unit price</span>
+          <span>{formatPrice(item.price)}</span>
+        </span>
       </div>
       <div className="cart-flyout-item-controls">
         <button
@@ -36,7 +39,7 @@ export function CartItemRow({ item, onUpdateQuantity, onRemove }: CartItemRowPro
           onClick={() => onRemove(item.productId)}
           aria-label={`Remove ${item.title} from cart`}
         >
-          Remove
+          <span className="cart-trash-icon" aria-hidden="true" />
         </button>
       </div>
     </li>

@@ -16,9 +16,12 @@ function CartBackdrop({ onClose }: { onClose: () => void }) {
 function CartFlyoutHeader({ onClose }: { onClose: () => void }) {
   return (
     <header className="cart-flyout-header">
-      <h2>Cart</h2>
-      <button type="button" className="cart-flyout-close" onClick={onClose}>
-        Close
+      <h2>
+        <span className="shopping-bag-icon" aria-hidden="true" />
+        Cart
+      </h2>
+      <button type="button" className="cart-flyout-close" onClick={onClose} aria-label="Close">
+        <span aria-hidden="true">×</span>
       </button>
     </header>
   );
